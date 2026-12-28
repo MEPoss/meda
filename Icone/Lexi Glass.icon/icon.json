@@ -1,0 +1,55 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "srgb:0.97,0.97,0.98,1",
+      "srgb:0.80,0.81,0.84,1"
+    ]
+  },
+  "groups": [
+    {
+      "name": "petali",
+      "layers": [
+        {
+          "fill": "none",
+          "glass": true,
+          "image-name": "petali.svg",
+          "name": "petali"
+        }
+      ],
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.35
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.15
+      }
+    },
+    {
+      "name": "vetro",
+      "layers": [
+        {
+          "fill": "none",
+          "glass": true,
+          "image-name": "vetro.svg",
+          "name": "vetro"
+        }
+      ],
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.8
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.6
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

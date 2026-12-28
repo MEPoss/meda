@@ -3,11 +3,12 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let library = Library()
 
-    #if DEBUG
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AppIcon.chosen.apply()
+        #if DEBUG
         Task { await Rehearsal.run(library) }
+        #endif
     }
-    #endif
 
     func application(_ application: NSApplication, open urls: [URL]) {
         Task { await library.add(urls) }

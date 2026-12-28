@@ -12,6 +12,7 @@ App per Mac che corregge data, luogo, titolo e altri dati di foto e video, uno a
 - **Luogo**: si cerca per nome o si indica sulla mappa.
 - **Altri dati**: titolo, descrizione, autore, diritti, parole chiave e molti campi meno comuni, con preset da riapplicare.
 - **Confronto** tra i dati di due foto.
+- **Icona a scelta** nelle impostazioni: cinque versioni per il Dock.
 - **Copia in cartelle** per anno e giorno, come `2026/2026-05-16`. Gli originali restano dove sono.
 
 Prima di scrivere, Meda mostra il valore vecchio e quello nuovo e mette da parte una copia dell'originale in `~/Library/Application Support/Meda/Originali`.

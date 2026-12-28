@@ -30,5 +30,6 @@ struct MedaApp: App {
                     .disabled(delegate.library.photos.isEmpty || delegate.library.isBusy)
             }
         }
+        Settings { SettingsView() }
     }
 }

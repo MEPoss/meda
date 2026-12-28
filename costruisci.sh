@@ -10,6 +10,7 @@ cp Risorse/Info.plist $app/Contents/
 # Percorsi completi: actool condivide un processo con altre compilazioni e sbaglierebbe cartella.
 xcrun actool $PWD/Risorse/Meda.icon --compile $PWD/$app/Contents/Resources --app-icon Meda --platform macosx --minimum-deployment-target 26.0 --output-partial-info-plist $PWD/.build/icona.plist --output-format human-readable-text
 rsync -a --delete Risorse/exiftool $app/Contents/Resources/
+cp Icone/png/icon-*.png $app/Contents/Resources/
 codesign --force --sign - $app
 # Finestra di installazione: sfondo e posizioni stanno in dmg/. dmgbuild si installa da solo in .build.
 dmgbuild=.build/dmgbuild/bin/dmgbuild
