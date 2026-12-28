@@ -1,0 +1,53 @@
+# Meda
+
+App per Mac che corregge data, luogo, titolo e altri dati di foto e video, uno alla volta o tutti insieme.
+
+*A Mac app to fix the date, place, title and other metadata of photos and videos. The app is in Italian; the [website](https://meda-landing.vercel.app/) is also in English.*
+
+![La finestra di Meda: le foto divise per giorno e, a destra, data, luogo e titolo di quelle selezionate](Risorse/presentazione/meda.webp)
+
+## Cosa fa
+
+- **Data e ora**: si cambiano a mano o si spostano di ore e giorni, anche su più file insieme.
+- **Luogo**: si cerca per nome o si indica sulla mappa.
+- **Altri dati**: titolo, descrizione, autore, diritti, parole chiave e molti campi meno comuni, con preset da riapplicare.
+- **Confronto** tra i dati di due foto.
+- **Copia in cartelle** per anno e giorno, come `2026/2026-05-16`. Gli originali restano dove sono.
+
+Prima di scrivere, Meda mostra il valore vecchio e quello nuovo e mette da parte una copia dell'originale in `~/Library/Application Support/Meda/Originali`.
+
+## Formati
+
+| | Formati | Cosa si può fare |
+|---|---|---|
+| Foto | JPG, HEIC, PNG, TIFF, WebP | Leggere e modificare |
+| Video | MOV, MP4, M4V | Leggere, modificare data, luogo e titolo |
+| RAW | ARW, CR2, CR3, DNG, NEF, NRW, ORF, PEF, RAF, RW2, SRW | Solo leggere |
+
+## Installazione
+
+Servono macOS 26 e un Mac con chip Apple Silicon. Si scarica dal [sito di Meda](https://meda-landing.vercel.app/#scarica).
+
+Meda non è registrata presso Apple, quindi al primo avvio macOS la blocca: il sito spiega [come aprirla](https://meda-landing.vercel.app/#primo-avvio).
+
+## Compilare dal codice
+
+Serve Xcode con Swift 6.2 o successivo.
+
+```sh
+git clone https://github.com/MEPoss/meda.git
+cd meda
+./costruisci.sh
+```
+
+Lo script crea `Meda.app` nella stessa cartella. I test si lanciano con `swift test`.
+
+## Privacy
+
+Le foto restano sul Mac. La rete serve solo per le mappe e la ricerca dei luoghi, con Mappe di Apple.
+
+## Licenza
+
+Meda è distribuita con la [GNU General Public License, versione 3](LICENSE).
+
+Per leggere e scrivere i dati usa [ExifTool](https://exiftool.org) di Phil Harvey, incluso in `Risorse/exiftool` e distribuito alle stesse condizioni di Perl (Artistic License o GPL).
