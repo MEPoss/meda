@@ -1,0 +1,38 @@
+import SwiftUI
+
+struct PendingBar: View {
+    @Environment(Library.self) private var library
+    @State private var confirmsDiscard = false
+
+    var body: some View {
+        HStack {
+            if let activity = library.activity, !library.photos.isEmpty {
+                ActivityView(activity: activity).frame(width: 280)
+            } else if !library.edits.isEmpty {
+                Text("\(library.changeCount) \(library.changeCount == 1 ? "modifica" : "modifiche") su \(library.edits.count) foto")
+                Button("Annulla tutto") { confirmsDiscard = true }
+                    .buttonStyle(.glass)
+                    .confirmationDialog("Annullare tutte le modifiche non salvate?", isPresented: $confirmsDiscard) {
+                        Button("Annulla le modifiche", role: .destructive, action: library.discardAll)
+                        Button("Continua a modificare", role: .cancel) {}
+                    }
+                Button("Rivedi e salva") { library.isReviewing = true }
+                    .buttonStyle(.glassProminent)
+            } else if let message = library.message {
+                Label(message, systemImage: "checkmark.circle")
+                Button("Chiudi", systemImage: "xmark") { library.message = nil }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+            }
+        }
+        .controlSize(.large)
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+        .glassEffect(isVisible ? .regular : .identity, in: .capsule)
+        .padding(.bottom, isVisible ? 12 : 0)
+    }
+
+    private var isVisible: Bool {
+        !library.photos.isEmpty && (library.isBusy || !library.edits.isEmpty || library.message != nil)
+    }
+}
