@@ -2,3 +2,4 @@
 *.app/
 Archivio/
 .DS_Store
+*.dmg

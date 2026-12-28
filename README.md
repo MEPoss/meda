@@ -26,7 +26,7 @@ Prima di scrivere, Meda mostra il valore vecchio e quello nuovo e mette da parte
 
 ## Installazione
 
-Servono macOS 26 e un Mac con chip Apple Silicon. Si scarica dal [sito di Meda](https://meda-landing.vercel.app/#scarica).
+Servono macOS 26 e un Mac con chip Apple Silicon. Si scarica `Meda.dmg` dall'[ultima release](https://github.com/MEPoss/meda/releases/latest), si apre e si trascina Meda in Applicazioni.
 
 Meda non è registrata presso Apple, quindi al primo avvio macOS la blocca: il sito spiega [come aprirla](https://meda-landing.vercel.app/#primo-avvio).
 
@@ -40,7 +40,7 @@ cd meda
 ./costruisci.sh
 ```
 
-Lo script crea `Meda.app` nella stessa cartella. I test si lanciano con `swift test`.
+Lo script crea `Meda.app` e `Meda.dmg` nella stessa cartella. La prima volta scarica dmgbuild, che prepara la finestra di installazione. I test si lanciano con `swift test`.
 
 ## Privacy
 
