@@ -185,8 +185,13 @@ final class Library {
         }
     }
 
-    func shift(hours: Double) {
-        edit { $0.date = $0.date?.addingTimeInterval(hours * 3600) }
+    /// La data più vecchia tra gli elementi selezionati che si possono modificare.
+    var firstDate: Date? { editable.compactMap { values($0).date }.min() }
+
+    func shift(hours: Double) { shift(seconds: hours * 3600) }
+
+    func shift(seconds: TimeInterval) {
+        edit { $0.date = $0.date?.addingTimeInterval(seconds) }
     }
 
     func discardAll() {

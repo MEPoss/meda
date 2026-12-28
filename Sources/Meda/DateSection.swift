@@ -15,6 +15,13 @@ struct DateSection: View {
                 } else {
                     LabeledContent { Button("Aggiungi", action: addDate) } label: { FieldLabel(field: .date) }
                 }
+            } else if let first = library.firstDate {
+                // Con date diverse si corregge la prima: le altre la seguono e mantengono le distanze.
+                DatePicker(selection: Binding(get: { first }, set: { new in library.shift(seconds: new.timeIntervalSince(first)) })) {
+                    FieldLabel(field: .date)
+                    Text("Della prima. Le altre si spostano insieme.")
+                }
+                .environment(\.timeZone, MetadataDate.utc)
             } else {
                 LabeledContent { Text("Valori diversi").foregroundStyle(.secondary) } label: { FieldLabel(field: .date) }
             }

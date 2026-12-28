@@ -3,6 +3,7 @@ import AppKit
 import MapKit
 import MedaCore
 import Quartz
+import ScreenCaptureKit
 import SwiftUI
 
 /// Giro di prova: MEDA_PROVA=<cartella foto finte> MEDA_USCITA=<cartella immagini>. Esiste solo nella versione di debug.
@@ -46,6 +47,11 @@ enum Rehearsal {
             NSApp.terminate(nil)
             return
         }
+        if environment["MEDA_SITO"] != nil {
+            await showcase(library, input, output)
+            NSApp.terminate(nil)
+            return
+        }
         if environment["MEDA_CARICA"] != nil {
             await loading(library, input, output)
             NSApp.terminate(nil)
@@ -80,6 +86,64 @@ enum Rehearsal {
         await shot("7-salvato-scuro", output, wait: 3)
         print("messaggio:", library.message ?? "-", "| problema:", library.problem ?? "-", "| in sospeso:", library.edits.count)
         NSApp.terminate(nil)
+    }
+
+    /// Le schermate per il sito, con vetro e mappa: ogni app può fotografare le proprie finestre.
+    private static func showcase(_ library: Library, _ input: String, _ output: String) async {
+        NSApp.appearance = NSAppearance(named: .darkAqua)
+        lookActive()
+        NSApp.windows.first?.setContentSize(NSSize(width: 1320, height: 800))
+        func names(_ list: [String]) -> Set<URL> { Set(library.photos.filter { list.contains($0.name) }.map(\.id)) }
+        await library.add([URL(filePath: input)])
+        UserDefaults.standard.set("grid", forKey: "view")
+        let day = names(["alba.jpg", "baia.mov", "crinale.jpg", "riva.jpg"])
+        library.selection = day
+        let before = library.editable.compactMap { library.values($0).date }.sorted()
+        library.shift(seconds: 3600)
+        let after = library.editable.compactMap { library.values($0).date }.sorted()
+        print("spostate insieme:", zip(before, after).allSatisfy { $1.timeIntervalSince($0) == 3600 }, "| prima:", library.firstDate == after.first)
+        library.edit { $0.title = "Giro del lago" }
+        await photograph("libreria", output, wait: 4)
+        library.isReviewing = true
+        await photograph("rivedi", output, wait: 2)
+        library.isReviewing = false
+        library.selection = names(["crinale.jpg", "bosco.jpg"])
+        library.isComparing = true
+        await photograph("confronto", output, wait: 2)
+        library.isComparing = false
+        UserDefaults.standard.set("map", forKey: "view")
+        library.selection = names(["riva.jpg"])
+        await photograph("mappa", output, wait: 5)
+        UserDefaults.standard.set("grid", forKey: "view")
+    }
+
+    /// Le finestre si disegnano come in primo piano, senza togliere il posto all'app che si sta usando.
+    private static func lookActive() {
+        let yes = imp_implementationWithBlock({ _ in true } as @convention(block) (AnyObject) -> Bool)
+        for name in ["isKeyWindow", "isMainWindow", "hasKeyAppearance", "hasMainAppearance", "_hasActiveAppearance", "_hasKeyAppearance", "_hasMainAppearance"] {
+            if let method = class_getInstanceMethod(NSWindow.self, Selector(name)) { method_setImplementation(method, yes) }
+        }
+        if let method = class_getInstanceMethod(NSApplication.self, #selector(getter: NSApplication.isActive)) { method_setImplementation(method, yes) }
+        NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: NSApp)
+        for window in NSApp.windows {
+            NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: window)
+            NotificationCenter.default.post(name: NSWindow.didBecomeMainNotification, object: window)
+        }
+    }
+
+    private static func photograph(_ name: String, _ folder: String, wait: Double) async {
+        try? await Task.sleep(for: .seconds(wait))
+        let own = Set(NSApp.windows.map { CGWindowID(max($0.windowNumber, 0)) })
+        do {
+            for window in try await SCShareableContent.currentProcess.windows where own.contains(window.windowID) && window.isOnScreen && window.frame.width > 1000 {
+                let filter = SCContentFilter(desktopIndependentWindow: window), setup = SCStreamConfiguration()
+                setup.width = Int(window.frame.width * 2); setup.height = Int(window.frame.height * 2)
+                setup.showsCursor = false; setup.ignoreShadowsSingleWindow = true
+                let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: setup)
+                try NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?.write(to: URL(filePath: "\(folder)/\(name).png"))
+                print("fotografata", name, image.width, image.height)
+            }
+        } catch { print("foto non riuscita:", name, error.localizedDescription) }
     }
 
     /// Misura ogni quanto cambia la barra durante un caricamento lungo.
