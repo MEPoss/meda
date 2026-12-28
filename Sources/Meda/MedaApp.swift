@@ -26,6 +26,8 @@ struct MedaApp: App {
                 Button("Rivedi e salva…", systemImage: "checkmark") { delegate.library.isReviewing = true }
                     .keyboardShortcut("s")
                     .disabled(delegate.library.edits.isEmpty || delegate.library.isBusy)
+                Button("Copia in cartelle per giorno…", systemImage: "folder.badge.gearshape") { delegate.library.startCopying() }
+                    .disabled(delegate.library.photos.isEmpty || delegate.library.isBusy)
             }
         }
     }

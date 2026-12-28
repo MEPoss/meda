@@ -52,6 +52,35 @@ enum Rehearsal {
             NSApp.terminate(nil)
             return
         }
+        if environment["MEDA_COPIA"] != nil {
+            let folder = URL(filePath: "\(output)/ordinate"), kept = UserDefaults.standard.string(forKey: "copyFolder")
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            UserDefaults.standard.set(folder.path, forKey: "copyFolder")
+            NSApp.appearance = NSAppearance(named: .darkAqua)
+            lookActive()
+            NSApp.windows.first?.setContentSize(NSSize(width: 1320, height: 800))
+            await library.add([URL(filePath: input)])
+            library.edit { $0.title = "Prova" }
+            library.startCopying()
+            print("con modifiche: chiede di salvare", library.asksToSaveFirst, "| apre la finestra", library.isCopying)
+            library.asksToSaveFirst = false
+            library.discardAll()
+            try? await Task.sleep(for: .seconds(1))
+            library.startCopying()
+            await photograph("copia", output, wait: 3)
+            library.isCopying = false
+            for pass in 1...2 {
+                guard let plan = try? await FolderPlan.make(library.photos.map { ($0.url, $0.original.date) }, in: folder) else { continue }
+                print("giro", pass, "| da copiare", plan.copies.count, "| già presenti", plan.present, "| senza data", plan.undated.map(\.lastPathComponent))
+                library.copy(plan, to: folder)
+                while library.isBusy { try? await Task.sleep(for: .milliseconds(20)) }
+                print("messaggio:", library.message ?? "-", "| problema:", library.problem ?? "-", "| cartella:", library.copiedFolder != nil)
+            }
+            await photograph("copiate", output, wait: 1)
+            UserDefaults.standard.set(kept, forKey: "copyFolder")
+            NSApp.terminate(nil)
+            return
+        }
         if environment["MEDA_CARICA"] != nil {
             await loading(library, input, output)
             NSApp.terminate(nil)
@@ -90,23 +119,44 @@ enum Rehearsal {
 
     /// Le schermate per il sito, con vetro e mappa: ogni app può fotografare le proprie finestre.
     private static func showcase(_ library: Library, _ input: String, _ output: String) async {
-        NSApp.appearance = NSAppearance(named: .darkAqua)
+        NSApp.appearance = NSAppearance(named: ProcessInfo.processInfo.environment["MEDA_CHIARO"] == nil ? .darkAqua : .aqua)
         lookActive()
         NSApp.windows.first?.setContentSize(NSSize(width: 1320, height: 800))
         func names(_ list: [String]) -> Set<URL> { Set(library.photos.filter { list.contains($0.name) }.map(\.id)) }
         await library.add([URL(filePath: input)])
         UserDefaults.standard.set("grid", forKey: "view")
         let day = names(["alba.jpg", "baia.mov", "crinale.jpg", "riva.jpg"])
+        let light = ProcessInfo.processInfo.environment["MEDA_CHIARO"] != nil
+        if light { await photograph("zero", output, wait: 4) }
         library.selection = day
         let before = library.editable.compactMap { library.values($0).date }.sorted()
+        if light { await photograph("prima", output, wait: 4) }
         library.shift(seconds: 3600)
         let after = library.editable.compactMap { library.values($0).date }.sorted()
         print("spostate insieme:", zip(before, after).allSatisfy { $1.timeIntervalSince($0) == 3600 }, "| prima:", library.firstDate == after.first)
+        if light { await photograph("dopo", output, wait: 4) }
         library.edit { $0.title = "Giro del lago" }
         await photograph("libreria", output, wait: 4)
         library.isReviewing = true
         await photograph("rivedi", output, wait: 2)
         library.isReviewing = false
+        if ProcessInfo.processInfo.environment["MEDA_CHIARO"] != nil {
+            let kept = UserDefaults.standard.string(forKey: "copyFolder")
+            UserDefaults.standard.set("\(output)/ordinate", forKey: "copyFolder")
+            try? await Task.sleep(for: .seconds(1))
+            library.selection = names(["riva.jpg"])
+            library.isCopying = true
+            await photograph("copia", output, wait: 2)
+            library.isCopying = false
+            UserDefaults.standard.set(kept, forKey: "copyFolder")
+            panel(PresetSheet(preset: Preset(name: "Gita al lago", author: "Anna Verdi", rights: "Riservati", keywords: ["lago", "sera"])).environment(library).frame(width: 290), NSSize(width: 290, height: 400), "preset", output)
+            library.selection = names(["riva.jpg"])
+            panel(Form { ForEach(ExtraField.Group.allCases) { group in
+                Section(group.rawValue) { ForEach(ExtraField.all.filter { $0.group == group }) { ExtraRow(field: $0) } }
+            } }.formStyle(.grouped).environment(library), NSSize(width: 290, height: 1400), "campi", output)
+            try? await Task.sleep(for: .seconds(1))
+            for (window, name) in panels { snapshot(window, "\(output)/\(name).png"); window.close() }
+        }
         library.selection = names(["crinale.jpg", "bosco.jpg"])
         library.isComparing = true
         await photograph("confronto", output, wait: 2)

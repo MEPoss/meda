@@ -45,6 +45,13 @@ struct LibraryView: View {
             if case .success(let urls) = result { Task { await library.add(urls) } }
         }
         .sheet(isPresented: $library.isReviewing) { ReviewSheet() }
+        .sheet(isPresented: $library.isCopying) { CopySheet() }
+        .alert("Prima salva le modifiche", isPresented: $library.asksToSaveFirst) {
+            Button("Rivedi e salva") { library.isReviewing = true }
+            Button("Annulla", role: .cancel) {}
+        } message: {
+            Text("Le copie partono dai file salvati: senza le modifiche potrebbero finire nel giorno sbagliato.")
+        }
         .alert("Qualcosa non è andato", isPresented: Binding(get: { library.problem != nil }, set: { if !$0 { library.problem = nil } })) {
             Button("Ho capito") {}
         } message: {
@@ -104,6 +111,11 @@ struct LibraryView: View {
                 }
             }
             .disabled(library.isBusy)
+        }
+        ToolbarItem {
+            Button("Copia in cartelle", systemImage: "folder.badge.gearshape", action: library.startCopying)
+                .disabled(library.photos.isEmpty || library.isBusy)
+                .help("Copia le foto in cartelle per anno e giorno")
         }
         ToolbarSpacer(.fixed)
         ToolbarItem {

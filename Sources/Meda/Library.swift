@@ -19,7 +19,12 @@ final class Library {
     var isImporting = false
     var isReviewing = false
     var isComparing = false
-    var message: String?
+    var isCopying = false
+    var asksToSaveFirst = false
+    var message: String? { didSet { copiedFolder = nil } }
+    /// Dove sono finite le ultime copie, finché resta il messaggio.
+    private(set) var copiedFolder: URL?
+    private var copyTask: Task<Void, Never>?
     var problem: String?
 
     var isBusy: Bool { activity != nil }
@@ -214,6 +219,37 @@ final class Library {
     private func storePresets() {
         UserDefaults.standard.set(try? JSONEncoder().encode(presets), forKey: "presets")
     }
+
+    // MARK: Copia in cartelle
+
+    var canStop: Bool { copyTask != nil }
+
+    /// Le copie partono dai file: con modifiche in sospeso finirebbero nel giorno sbagliato.
+    func startCopying() {
+        if edits.isEmpty { isCopying = true } else { asksToSaveFirst = true }
+    }
+
+    func copy(_ plan: FolderPlan, to folder: URL) {
+        guard !isBusy else { return }
+        let total = plan.copies.count
+        activity = Activity(title: "Copio i file", total: total)
+        isSaving = true
+        copyTask = Task {
+            let result = await plan.run { index in
+                Task { @MainActor in
+                    guard self.canStop, index >= self.activity?.done ?? 0 else { return }
+                    self.activity = Activity(title: "Copio i file", detail: plan.copies[index].source.lastPathComponent, done: index, total: total)
+                }
+            }
+            let stopped = result.copied + result.failures.count < total
+            copyTask = nil; activity = nil; isSaving = false
+            message = stopped ? "Fermato: copiati \(result.copied) file su \(total)" : result.copied == 1 ? "Copiato 1 file" : "Copiati \(result.copied) file"
+            copiedFolder = folder
+            if !result.failures.isEmpty { problem = "Non copiati:\n" + result.failures.prefix(10).joined(separator: "\n") + (result.failures.count > 10 ? "\ne altri \(result.failures.count - 10)" : "") }
+        }
+    }
+
+    func stopCopying() { copyTask?.cancel() }
 
     // MARK: Salvataggio
 

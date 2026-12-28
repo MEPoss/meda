@@ -8,6 +8,7 @@ struct PendingBar: View {
         HStack {
             if let activity = library.activity, !library.photos.isEmpty {
                 ActivityView(activity: activity).frame(width: 280)
+                if library.canStop { Button("Ferma", action: library.stopCopying).buttonStyle(.glass) }
             } else if !library.edits.isEmpty {
                 Text("\(library.changeCount) \(library.changeCount == 1 ? "modifica" : "modifiche") su \(library.edits.count) \(library.photos.contains { $0.isVideo && library.edits[$0.id] != nil } ? "elementi" : "foto")")
                 Button("Annulla tutto") { confirmsDiscard = true }
@@ -20,6 +21,9 @@ struct PendingBar: View {
                     .buttonStyle(.glassProminent)
             } else if let message = library.message {
                 Label(message, systemImage: "checkmark.circle")
+                if let folder = library.copiedFolder {
+                    Button("Mostra nel Finder") { NSWorkspace.shared.open(folder) }.buttonStyle(.glass)
+                }
                 Button("Chiudi", systemImage: "xmark") { library.message = nil }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
