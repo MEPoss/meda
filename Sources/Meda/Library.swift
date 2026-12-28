@@ -28,7 +28,7 @@ final class Library {
     var changeCount: Int { photos.reduce(0) { $0 + changes(in: $1).count } }
 
     init() {
-        UserDefaults.standard.register(defaults: ["subfolders": true, "view": UserDefaults.standard.bool(forKey: "table") ? "table" : "grid"])
+        UserDefaults.standard.register(defaults: ["subfolders": true, "video": true, "view": UserDefaults.standard.bool(forKey: "table") ? "table" : "grid"])
         if let data = UserDefaults.standard.data(forKey: "presets") {
             presets = (try? JSONDecoder().decode([Preset].self, from: data)) ?? []
         }
@@ -49,11 +49,22 @@ final class Library {
     func changedExtraCount(in group: ExtraField.Group) -> Int { ExtraField.all.count { $0.group == group && isChanged($0) } }
 
     /// Un campo si modifica solo se lo prevedono tutti i formati selezionati.
-    func accepts(_ field: ExtraField) -> Bool { editable.allSatisfy { !field.writableTags(extension: $0.url.pathExtension).isEmpty } }
+    func accepts(_ field: ExtraField) -> Bool {
+        let photos = editable.filter { !$0.isVideo }
+        return !photos.isEmpty && photos.allSatisfy { !field.writableTags(extension: $0.url.pathExtension).isEmpty }
+    }
+
+    func accepts(_ field: PhotoField) -> Bool { editable.contains { $0.accepts(field) } }
+
+    /// Gli elementi di cui mostrare il valore: quelli dove il campo si può scrivere, altrimenti tutti.
+    private func holders(where accepts: (Photo) -> Bool) -> [Photo] {
+        let all = selected, writable = all.filter(accepts)
+        return writable.isEmpty ? all : writable
+    }
 
     /// Vuoto se manca ovunque, `nil` se le foto hanno valori diversi.
     func sharedExtra(_ field: ExtraField) -> String? {
-        let all = Set(selected.map { values($0).extras[field.id] ?? "" })
+        let all = Set(holders { $0.isEditable && !$0.isVideo }.map { values($0).extras[field.id] ?? "" })
         return all.count == 1 ? all.first : nil
     }
 
@@ -62,7 +73,8 @@ final class Library {
     }
 
     func shared<Value: Equatable>(_ path: KeyPath<PhotoValues, Value>) -> Value? {
-        let all = selected.map { values($0)[keyPath: path] }
+        let inVideos: [PartialKeyPath<PhotoValues>] = [\.date, \.latitude, \.longitude, \.title]
+        let all = holders { $0.isEditable && (!$0.isVideo || inVideos.contains(path)) }.map { values($0)[keyPath: path] }
         guard let first = all.first, all.allSatisfy({ $0 == first }) else { return nil }
         return first
     }
@@ -123,7 +135,7 @@ final class Library {
         let known = Set(photos.map(\.id)), new = files.filter { !known.contains($0) }
         guard !new.isEmpty else {
             if files.isEmpty {
-                problem = "Qui non ci sono foto che posso aprire. Se sono in sottocartelle, oppure sono RAW o video, attivali dal menu Aggiungi."
+                problem = "Qui non ci sono foto che posso aprire. Se sono in sottocartelle, oppure sono RAW o video, controlla cosa è attivo nel menu Aggiungi."
             } else {
                 message = "Queste foto ci sono già"
             }
@@ -168,6 +180,7 @@ final class Library {
         for photo in editable {
             var values = values(photo)
             change(&values)
+            values = photo.limited(values)
             edits[photo.id] = values.changedFields(from: photo.original).isEmpty && values.changedExtras(from: photo.original).isEmpty ? nil : values
         }
     }
@@ -232,7 +245,7 @@ final class Library {
             }
             activity?.done = index + 1
         }
-        if saved > 0 { message = "Salvate \(saved) foto, originali copiati" }
+        if saved > 0 { message = pending.contains(where: \.isVideo) ? "Salvati \(saved) elementi, originali copiati" : "Salvate \(saved) foto, originali copiati" }
         if !failures.isEmpty { problem = failures.joined(separator: "\n") }
     }
 }

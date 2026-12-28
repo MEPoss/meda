@@ -10,14 +10,17 @@ struct InspectorView: View {
         } else {
             Form {
                 Section {
-                    LabeledContent(library.selected.count == 1 ? library.selected[0].name : "\(library.selected.count) foto insieme") {
+                    LabeledContent(library.selected.count == 1 ? library.selected[0].name : "\(library.selected.count) \(library.selected.contains(where: \.isVideo) ? "elementi" : "foto") insieme") {
                         PresetMenu()
                     }
                     .font(.headline)
                     if library.editable.isEmpty {
                         Label("Questo formato si può solo leggere", systemImage: "lock").foregroundStyle(.secondary)
                     } else if library.editable.count < library.selected.count {
-                        Label("RAW e video selezionati non cambiano", systemImage: "lock").foregroundStyle(.secondary)
+                        Label("I RAW selezionati non cambiano", systemImage: "lock").foregroundStyle(.secondary)
+                    }
+                    if library.editable.contains(where: \.isVideo) {
+                        Label("Nei video cambiano solo data, luogo e titolo", systemImage: "video").foregroundStyle(.secondary)
                     }
                 }
                 Group {

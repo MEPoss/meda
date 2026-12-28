@@ -22,6 +22,7 @@ struct PhotoCell: View, Equatable {
                 Text(photo.name).lineLimit(1).truncationMode(.middle)
                 HStack {
                     Text(DayText.time(library.values(photo).date))
+                    if photo.isVideo { Image(systemName: "video").accessibilityLabel("Video") }
                     if !photo.isEditable { Image(systemName: "lock").accessibilityLabel("Sola lettura") }
                     if library.values(photo).latitude == nil { Image(systemName: "mappin.slash").accessibilityLabel("Senza luogo") }
                     Spacer()

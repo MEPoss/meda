@@ -24,6 +24,13 @@ public enum MetadataDate {
         return result
     }
 
+    /// Data con il fuso: quello già nel file, altrimenti quello del Mac in quel giorno.
+    static func zoned(_ date: Date, suffix: String) -> String {
+        if suffix.contains(/([+-]\d{2}:\d{2}|Z)$/) { return exif(date) + suffix }
+        let instant = date.addingTimeInterval(-Double(TimeZone.current.secondsFromGMT(for: date)))
+        return local(date.addingTimeInterval(-Double(TimeZone.current.secondsFromGMT(for: instant))))
+    }
+
     /// Per le date del file, che sono istanti precisi.
     static func local(_ date: Date) -> String { zoned(.current).string(from: date) }
     static func instant(_ text: String) -> Date? { zoned(.current).date(from: text) }

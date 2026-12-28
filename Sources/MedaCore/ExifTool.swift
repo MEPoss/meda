@@ -21,7 +21,7 @@ public struct ExifTool: Sendable {
     /// `onFile` riceve la posizione del file che sta per essere letto.
     @concurrent public func read(_ urls: [URL], onFile: (@Sendable (Int) -> Void)? = nil) async throws -> ReadResult {
         guard !urls.isEmpty else { return ReadResult() }
-        let options = (onFile == nil ? [] : ["-progress"]) + ["-json", "-G1", "-use", "MWG", "-c", "%+.8f", "-all:all"]
+        let options = (onFile == nil ? [] : ["-progress"]) + ["-json", "-G1", "-use", "MWG", "-api", "QuickTimeUTC=1", "-c", "%+.8f", "-all:all"]
         let (data, _) = try run(options + urls.map(\.path), mergeErrors: false, onFile: onFile)
         guard let items = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
             return ReadResult(unreadable: urls.map(\.lastPathComponent))
@@ -51,13 +51,16 @@ public struct ExifTool: Sendable {
         if let field = inPhoto.first(where: { $0.writableTags(extension: photo.url.pathExtension).isEmpty }) {
             throw ExifToolError.failed("Questo formato non prevede il campo “\(field.label)”.")
         }
+        if let field = changed.first(where: { !photo.accepts($0) }) {
+            throw ExifToolError.failed("Nei video non si può scrivere il campo “\(field.rawValue)”.")
+        }
         try FileManager.default.createDirectory(at: backup, withIntermediateDirectories: true)
         try FileManager.default.copyItem(at: photo.url, to: backup.appending(path: photo.name))
         guard !changed.isEmpty || !inPhoto.isEmpty else {
             try FileAttributes.write(onDisk, values: values.extras, to: photo.url)
             return
         }
-        let options = ["-overwrite_original_in_place", "-use", "MWG"]
+        let options = ["-overwrite_original_in_place", "-use", "MWG", "-api", "QuickTimeUTC=1"]
         let (data, status) = try run(options + Self.arguments(for: changed, values: values, photo: photo) + Self.arguments(for: inPhoto, values: values, photo: photo) + [photo.url.path], mergeErrors: true)
         let output = String(decoding: data, as: UTF8.self)
         let warnings = output.split(separator: "\n").filter { $0.hasPrefix("Warning:") && !$0.contains("[minor]") }
@@ -68,6 +71,7 @@ public struct ExifTool: Sendable {
     }
 
     static func arguments(for fields: [PhotoField], values: PhotoValues, photo: Photo) -> [String] {
+        if photo.isVideo { return VideoTags.arguments(for: fields, values: values, photo: photo) }
         let existing = Set(photo.tags.map(\.id))
         return fields.flatMap { field -> [String] in
             switch field {
@@ -108,11 +112,12 @@ public struct ExifTool: Sendable {
     private static func photo(url: URL, item: [String: Any]) -> Photo {
         func text(_ key: String) -> String { item[key].map(string) ?? "" }
         var values = PhotoValues()
-        let parsed = MetadataDate.parse(text("MWG:DateTimeOriginal")) ?? MetadataDate.parse(text("ExifIFD:DateTimeOriginal"))
+        let isVideo = Photo.videoTypes.contains(url.pathExtension.lowercased())
+        let parsed = (isVideo ? VideoTags.dates : ["MWG:DateTimeOriginal", "ExifIFD:DateTimeOriginal"]).lazy.compactMap { MetadataDate.parse(text($0)) }.first
         values.date = parsed?.date
         values.latitude = coordinate(text("Composite:GPSLatitude"))
         values.longitude = coordinate(text("Composite:GPSLongitude"))
-        values.title = text("XMP-dc:Title").isEmpty ? text("IPTC:ObjectName") : text("XMP-dc:Title")
+        values.title = (isVideo ? VideoTags.titles : ["XMP-dc:Title", "IPTC:ObjectName"]).lazy.map(text).first { !$0.isEmpty } ?? ""
         values.caption = text("MWG:Description")
         values.author = text("MWG:Creator")
         values.rights = text("MWG:Copyright")

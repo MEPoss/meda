@@ -17,16 +17,19 @@ struct DescriptionSection: View {
             field(.rights, \.rights)
         }
         Section {
-            if !keywords.isEmpty {
-                FlowLayout {
-                    ForEach(keywords, id: \.self) { word in
-                        Button(word, systemImage: "xmark") { library.edit { $0.keywords.removeAll { $0 == word } } }
-                            .buttonBorderShape(.capsule)
-                            .accessibilityLabel("Togli \(word)")
+            Group {
+                if !keywords.isEmpty {
+                    FlowLayout {
+                        ForEach(keywords, id: \.self) { word in
+                            Button(word, systemImage: "xmark") { library.edit { $0.keywords.removeAll { $0 == word } } }
+                                .buttonBorderShape(.capsule)
+                                .accessibilityLabel("Togli \(word)")
+                        }
                     }
                 }
+                TextField("Aggiungi", text: $keyword, prompt: Text("Scrivi e premi Invio")).onSubmit(add)
             }
-            TextField("Aggiungi", text: $keyword, prompt: Text("Scrivi e premi Invio")).onSubmit(add)
+            .disabled(!library.accepts(.keywords))
         } header: { FieldLabel(field: .keywords) }
     }
 
@@ -35,8 +38,9 @@ struct DescriptionSection: View {
         return TextField(text: Binding(get: { shared ?? "" }, set: { new in
             // Con valori diversi il campo è vuoto: perdere il fuoco non deve cancellarli.
             if new != (library.shared(path) ?? "") { library.edit { $0[keyPath: path] = new } }
-        }), prompt: Text(shared == nil ? "Valori diversi" : "Vuoto"), axis: axis) { FieldLabel(field: field) }
+        }), prompt: Text(!library.accepts(field) && !library.editable.isEmpty ? "Non previsto" : shared == nil ? "Valori diversi" : "Vuoto"), axis: axis) { FieldLabel(field: field) }
             .id("\(field.rawValue)\(library.selection.hashValue)")
+            .disabled(!library.accepts(field))
     }
 
     private func add() {

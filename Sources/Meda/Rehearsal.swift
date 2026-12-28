@@ -29,6 +29,23 @@ enum Rehearsal {
             NSApp.terminate(nil)
             return
         }
+        if environment["MEDA_VIDEO"] != nil {
+            await library.add([URL(filePath: input)])
+            print("letti:", library.photos.map(\.name), "| video:", library.photos.filter(\.isVideo).count)
+            library.selection = Set(library.photos.map(\.id))
+            library.edit { $0.caption = "Solo foto"; $0.extras["EXIF:Make"] = "Prova" }
+            print("descrizione condivisa:", library.shared(\.caption) ?? "diversa", "| marca:", library.sharedExtra(ExtraField.all.first { $0.id == "EXIF:Make" }!) ?? "diversa", "| toccati:", library.edits.keys.map(\.lastPathComponent).sorted())
+            library.shift(hours: 1)
+            library.edit { $0.title = "Gita"; $0.latitude = 43.77; $0.longitude = 11.25 }
+            panel(InspectorView().environment(library), NSSize(width: 340, height: 1150), "misti", output)
+            library.selection = Set(library.photos.filter(\.isVideo).map(\.id))
+            await shot("video", output, wait: 3)
+            for (window, name) in panels { snapshot(window, "\(output)/\(name).png"); window.close() }
+            await library.saveAll()
+            print("messaggio:", library.message ?? "-", "| problema:", library.problem ?? "-", "| in sospeso:", library.edits.count)
+            NSApp.terminate(nil)
+            return
+        }
         if environment["MEDA_CARICA"] != nil {
             await loading(library, input, output)
             NSApp.terminate(nil)

@@ -9,7 +9,7 @@ struct PendingBar: View {
             if let activity = library.activity, !library.photos.isEmpty {
                 ActivityView(activity: activity).frame(width: 280)
             } else if !library.edits.isEmpty {
-                Text("\(library.changeCount) \(library.changeCount == 1 ? "modifica" : "modifiche") su \(library.edits.count) foto")
+                Text("\(library.changeCount) \(library.changeCount == 1 ? "modifica" : "modifiche") su \(library.edits.count) \(library.photos.contains { $0.isVideo && library.edits[$0.id] != nil } ? "elementi" : "foto")")
                 Button("Annulla tutto") { confirmsDiscard = true }
                     .buttonStyle(.glass)
                     .confirmationDialog("Annullare tutte le modifiche non salvate?", isPresented: $confirmsDiscard) {

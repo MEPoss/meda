@@ -4,7 +4,7 @@ struct LibraryView: View {
     @Environment(Library.self) private var library
     @AppStorage("subfolders") private var subfolders = true
     @AppStorage("raw") private var raw = false
-    @AppStorage("video") private var video = false
+    @AppStorage("video") private var video = true
     @AppStorage("view") private var mode = ViewMode.grid
     @State private var showsInspector = true
     @State private var sidebarTargeted = false
@@ -54,9 +54,10 @@ struct LibraryView: View {
 
     private var subtitle: String {
         guard !library.photos.isEmpty else { return "" }
-        let count = library.visible.count
-        guard mode == .map, !library.isComparing else { return "\(count) foto" }
-        return "\(library.places.count) di \(count) foto hanno un luogo"
+        let visible = library.visible, count = visible.count
+        let noun = visible.contains(where: \.isVideo) ? "elementi" : "foto"
+        guard mode == .map, !library.isComparing else { return "\(count) \(noun)" }
+        return "\(library.places.count) di \(count) \(noun) hanno un luogo"
     }
 
     @ViewBuilder private var content: some View {

@@ -32,8 +32,9 @@ public struct ExtraField: Identifiable, Hashable, Sendable {
     public static let created = "File:Created"
     public static let modified = "File:Modified"
 
-    /// I tag che questo formato accetta. HEIC, PNG e WebP non hanno IPTC; nei TIFF larghezza e altezza descrivono i pixel e cambiarle rovina il file.
+    /// I tag che questo formato accetta, nessuno per i video. HEIC, PNG e WebP non hanno IPTC; nei TIFF larghezza e altezza descrivono i pixel e cambiarle rovina il file.
     public func writableTags(extension type: String) -> [String] {
+        guard !Photo.videoTypes.contains(type.lowercased()) else { return [] }
         let type = type.lowercased(), isTIFF = ["tif", "tiff"].contains(type)
         return tags.filter {
             if $0.hasPrefix("IPTC:") { return isTIFF || ["jpg", "jpeg"].contains(type) }
