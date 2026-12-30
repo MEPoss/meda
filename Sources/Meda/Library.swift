@@ -20,6 +20,7 @@ final class Library {
     var isReviewing = false
     var isComparing = false
     var isCopying = false
+    var isChoosingFromPhotos = false
     var asksToSaveFirst = false
     var message: String? { didSet { copiedFolder = nil } }
     /// Dove sono finite le ultime copie, finché resta il messaggio.
@@ -250,6 +251,57 @@ final class Library {
     }
 
     func stopCopying() { copyTask?.cancel() }
+
+    // MARK: Da Foto
+
+    /// Un elemento alla volta: lo scarica in una cartella provvisoria, legge la data e lo copia nel suo giorno.
+    func copyFromPhotos(_ items: [PhotosLibrary.Item], to folder: URL) {
+        guard !isBusy else { return }
+        message = nil
+        activity = Activity(title: "Copio da Foto", total: items.count)
+        isSaving = true
+        copyTask = Task {
+            var done = 0, copied: [URL] = [], present = 0, failures: [String] = []
+            do {
+                let tool = try ExifTool()
+                for item in items {
+                    if Task.isCancelled { break }
+                    let staging = URL.temporaryDirectory.appending(path: "meda-foto-\(UUID().uuidString)", directoryHint: .isDirectory).standardizedFileURL
+                    // Cartella provvisoria creata qui sopra: contiene solo le copie di questo elemento.
+                    defer { try? FileManager.default.removeItem(at: staging) }
+                    do {
+                        try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
+                        let files = try await PhotosLibrary.export(item.id, into: staging)
+                        guard let main = files.first else { throw CocoaError(.fileNoSuchFile) }
+                        activity?.detail = main.lastPathComponent
+                        let written = try await tool.read([main]).photos.first?.original.date
+                        let date = written ?? item.date.map { LibraryFile.wallClock($0) }
+                        let plan = try await FolderPlan.make(files.map { ($0, date) }, in: folder)
+                        let result = await plan.run { _ in }
+                        copied += plan.copies.map(\.target).filter { FileManager.default.fileExists(atPath: $0.path) }
+                        present += plan.present
+                        failures += result.failures + plan.undated.map { "\($0.lastPathComponent): senza data" }
+                    } catch is CancellationError {
+                        break
+                    } catch {
+                        let day = item.date.map { MetadataDate.display(LibraryFile.wallClock($0)) } ?? "senza data"
+                        failures.append("Elemento del \(day): \(error.localizedDescription)")
+                    }
+                    done += 1
+                    activity?.done = done
+                }
+            } catch {
+                failures.append(error.localizedDescription)
+            }
+            let stopped = Task.isCancelled
+            copyTask = nil; activity = nil; isSaving = false
+            if !copied.isEmpty { await add(copied) }
+            let summary = copied.count == 1 ? "Copiato 1 file" : "Copiati \(copied.count) file"
+            message = (stopped ? "Fermato: \(summary.lowercased())" : summary) + (present > 0 ? ", \(present) c’erano già" : "")
+            copiedFolder = folder
+            if !failures.isEmpty { problem = "Non copiati:\n" + failures.prefix(10).joined(separator: "\n") + (failures.count > 10 ? "\ne altri \(failures.count - 10)" : "") }
+        }
+    }
 
     // MARK: Salvataggio
 

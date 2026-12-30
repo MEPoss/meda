@@ -46,6 +46,7 @@ struct LibraryView: View {
         }
         .sheet(isPresented: $library.isReviewing) { ReviewSheet() }
         .sheet(isPresented: $library.isCopying) { CopySheet() }
+        .sheet(isPresented: $library.isChoosingFromPhotos) { PhotosSheet() }
         .alert("Prima salva le modifiche", isPresented: $library.asksToSaveFirst) {
             Button("Rivedi e salva") { library.isReviewing = true }
             Button("Annulla", role: .cancel) {}
@@ -70,7 +71,11 @@ struct LibraryView: View {
     @ViewBuilder private var content: some View {
         if library.photos.isEmpty {
             if let activity = library.activity {
-                ActivityView(activity: activity).frame(maxWidth: 320)
+                VStack(spacing: 12) {
+                    ActivityView(activity: activity)
+                    if library.canStop { Button("Ferma", action: library.stopCopying).buttonStyle(.glass) }
+                }
+                .frame(maxWidth: 320)
             } else {
                 ContentUnavailableView {
                     Label("Trascina qui le tue foto", systemImage: "photo.badge.plus")
@@ -104,6 +109,7 @@ struct LibraryView: View {
         ToolbarItem {
             Menu("Aggiungi", systemImage: "plus") {
                 Button("Scegli foto o cartelle…") { library.isImporting = true }
+                Button("Da Foto…") { library.isChoosingFromPhotos = true }
                 Section("Nelle cartelle includi") {
                     Toggle("Sottocartelle", isOn: $subfolders)
                     Toggle("File RAW", isOn: $raw)

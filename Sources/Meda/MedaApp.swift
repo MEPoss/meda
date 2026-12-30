@@ -15,6 +15,8 @@ struct MedaApp: App {
             CommandGroup(replacing: .newItem) {
                 Button("Aggiungi foto…", systemImage: "plus") { delegate.library.isImporting = true }
                     .keyboardShortcut("o")
+                Button("Da Foto…", systemImage: "photo.on.rectangle") { delegate.library.isChoosingFromPhotos = true }
+                    .disabled(delegate.library.isBusy)
             }
             CommandGroup(before: .toolbar) {
                 Button("Ingrandisci", systemImage: "plus.magnifyingglass") { delegate.library.zoom() }

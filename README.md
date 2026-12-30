@@ -14,6 +14,7 @@ App per Mac che corregge data, luogo, titolo e altri dati di foto e video, uno a
 - **Confronto** tra i dati di due foto.
 - **Icona a scelta** nelle impostazioni: cinque versioni per il Dock.
 - **Copia in cartelle** per anno e giorno, come `2026/2026-05-16`. Gli originali restano dove sono.
+- **Da Foto**: si scelgono album o date dalla libreria di Foto e si copiano nelle stesse cartelle. La libreria viene solo letta.
 
 Prima di scrivere, Meda mostra il valore vecchio e quello nuovo e mette da parte una copia dell'originale in `~/Library/Application Support/Meda/Originali`.
 
@@ -45,7 +46,7 @@ Lo script crea `Meda.app` e `Meda.dmg` nella stessa cartella. La prima volta sca
 
 ## Privacy
 
-Le foto restano sul Mac. La rete serve solo per le mappe e la ricerca dei luoghi, con Mappe di Apple.
+Le foto restano sul Mac. La rete serve per le mappe e la ricerca dei luoghi, con Mappe di Apple, e per scaricare da iCloud le foto scelte da Foto che non sono sul Mac.
 
 ## Licenza
 

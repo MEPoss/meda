@@ -37,6 +37,6 @@ struct PendingBar: View {
     }
 
     private var isVisible: Bool {
-        !library.photos.isEmpty && (library.isBusy || !library.edits.isEmpty || library.message != nil)
+        library.message != nil && !library.isBusy || !library.photos.isEmpty && (library.isBusy || !library.edits.isEmpty)
     }
 }
