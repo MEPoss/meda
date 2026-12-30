@@ -101,7 +101,11 @@ struct SettingsView: View {
             HStack {
                 Button("Cerca aggiornamenti…") { updates.check() }
                     .disabled(!updates.canCheck)
-                Button("Rivedi l’intro") { Intro.shared.play() }
+                Button("Rivedi l’intro") {
+                    Welcome.shared.page = .features
+                    // Un attimo, perché la finestra cambi pagina prima che l'animazione la misuri.
+                    DispatchQueue.main.async { Intro.shared.play(hidingWindow: true) }
+                }
             }
             .padding(.top, 12)
 
@@ -145,7 +149,7 @@ struct SettingsView: View {
     }
 }
 
-private struct IconChoice: View {
+struct IconChoice: View {
     let icon: AppIcon
     let isSelected: Bool
     let select: () -> Void

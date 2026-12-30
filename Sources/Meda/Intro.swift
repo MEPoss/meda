@@ -1,7 +1,7 @@
 import AVFoundation
 import SwiftUI
 
-/// L'intro a tutto schermo, con il suono: da sola solo sulle installazioni nuove, poi da Impostazioni.
+/// L'intro a tutto schermo, con il suono: da sola una volta per tutti, poi da Impostazioni.
 final class Intro {
     static let shared = Intro()
 
@@ -11,12 +11,28 @@ final class Intro {
     private var observer: NSObjectProtocol?
     private var hidden: NSWindow?
     private var run = 0
+    private var waiting: NSObjectProtocol?
+    private static let seenKey = "introSeen"
+
+    /// Una volta per tutti, sia con Meda appena installata sia aggiornata da una versione senza intro.
+    func playOnce() {
+        guard !UserDefaults.standard.bool(forKey: Self.seenKey) else { return }
+        if NSApp.isActive { return play(hidingWindow: true) }
+        // Dopo un aggiornamento silenzioso Meda riparte in secondo piano: l'intro aspetta che la si apra.
+        waiting = NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil,
+                                                         queue: .main) { _ in
+            MainActor.assumeIsolated { Intro.shared.play(hidingWindow: true) }
+        }
+    }
 
     /// `hidingWindow`: al primo avvio la finestra dell'app resta nascosta finché l'animazione non la apre.
     func play(hidingWindow: Bool = false) {
         guard panel == nil else { return }
         let window = NSApp.windows.first { $0.identifier?.rawValue.hasPrefix("main") == true && $0.isVisible }
         guard let screen = window?.screen ?? NSScreen.main else { return }
+        if let waiting { NotificationCenter.default.removeObserver(waiting) }
+        waiting = nil
+        UserDefaults.standard.set(true, forKey: Self.seenKey)
         run += 1
         let current = run
         let still = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
@@ -38,7 +54,8 @@ final class Intro {
         panel.hasShadow = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.contentView = NSHostingView(rootView: IntroPlayer(still: still, size: screen.frame.size,
-                                                              wallpaper: wallpaper, icon: icon, window: target))
+                                                              wallpaper: wallpaper, icon: icon, window: target,
+                                                              page: Welcome.shared.page.map { AnyView(WelcomeView(preview: $0)) }))
         panel.setFrame(screen.frame, display: true)
         self.panel = panel
         NSApp.activate(ignoringOtherApps: true)
@@ -104,12 +121,13 @@ private struct IntroPlayer: View {
     let wallpaper: NSImage?
     let icon: NSImage
     let window: CGRect?
+    let page: AnyView?
     @State private var start = Date.now
 
     var body: some View {
         TimelineView(.animation(paused: still)) { context in
             IntroScene(time: still ? IntroTime.burst - 0.1 : context.date.timeIntervalSince(start),
-                       size: size, wallpaper: wallpaper, icon: icon, window: window)
+                       size: size, wallpaper: wallpaper, icon: icon, window: window, page: page)
         }
         .ignoresSafeArea()
     }

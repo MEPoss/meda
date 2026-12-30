@@ -13,7 +13,7 @@ App per Mac che corregge data, luogo, titolo e altri dati di foto e video, uno a
 - **Altri dati**: titolo, descrizione, autore, diritti, parole chiave e molti campi meno comuni, con preset da riapplicare.
 - **Confronto** tra i dati di due foto.
 - **Icona a scelta** nelle impostazioni: sei versioni per il Dock.
-- **Intro** con suono al primo avvio, da rivedere in Impostazioni > Info.
+- **Intro e benvenuto** alla prima apertura, con suono: si rivedono da Impostazioni > Info.
 - **Copia in cartelle** per anno e giorno, come `2026/2026-05-16`. Gli originali restano dove sono.
 - **Copia da Foto**: si sceglie dalle anteprime della libreria di Foto, anche per album o date, e si copia nelle stesse cartelle. La libreria viene solo letta.
 - **Importa da iPhone**: con il telefono collegato via cavo si sceglie dalle anteprime cosa importare, nelle stesse cartelle. Dal telefono non si cancella niente.

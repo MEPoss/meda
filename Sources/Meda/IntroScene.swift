@@ -5,8 +5,8 @@ enum IntroTime {
     static let night = 1.4                        // la scrivania si è scurita
     static let firstPetal = 1.5, petalGap = 0.45  // quattro petali, uno dopo l'altro
     static let icon = 3.8, name = 4.3
-    static let burst = 5.6                        // l'icona si apre nella finestra
-    static let end = 6.8
+    static let burst = 5.6                        // il colore dell'icona si allarga nella finestra
+    static let end = 7.6
 }
 
 /// Un fotogramma dell'intro: dipende solo dal tempo, così si può rivedere e registrare.
@@ -19,6 +19,8 @@ struct IntroScene: View {
     let icon: NSImage
     /// Dove sta la finestra dell'app rispetto al centro dello schermo. Senza, al centro in misura standard.
     var window: CGRect? = nil
+    /// Quello che la finestra mostrerà: cresce dall'icona fino a coincidere con lei.
+    var page: AnyView? = nil
 
     /// Lato del riquadro dell'icona sullo schermo, e la parte che i petali ne occupano (dal sorgente dell'icona).
     private var side: Double { min(size.width, size.height) * 0.42 }
@@ -47,12 +49,11 @@ struct IntroScene: View {
                 Image(nsImage: icon).resizable().frame(width: side, height: side)
                     .opacity(ease(IntroTime.icon + 0.2, 0.65))
             }
-            .scaleEffect(1 + 0.5 * ease(IntroTime.burst, 0.45))
-            .opacity(1 - ease(IntroTime.burst + 0.05, 0.35))
+            .opacity(1 - ramp(IntroTime.burst, 0.05))
             Text("Meda")
                 .font(.system(size: side * 0.17, weight: .semibold)).foregroundStyle(.white)
                 .offset(y: side * 0.66 + 10 * (1 - ease(IntroTime.name, 0.6)))
-                .opacity(ease(IntroTime.name, 0.6) * (1 - ease(IntroTime.burst, 0.25)))
+                .opacity(ease(IntroTime.name, 0.6) * (1 - ease(IntroTime.burst - 0.2, 0.3)))
         }
         .frame(width: size.width, height: size.height)
         // Alla fine si dissolve tutto e resta la finestra vera.
@@ -79,12 +80,11 @@ struct IntroScene: View {
             if s > 0 { beat += exp(-s / 0.25) }
         }
         let born = spring(0.45, 0.9)
-        let flash = ramp(IntroTime.burst - 0.1, 0.15) * (1 - ramp(IntroTime.burst + 0.05, 0.6))
         return Circle()
             .fill(RadialGradient(colors: [.white, .white.opacity(0.25), .white.opacity(0)], center: .center, startRadius: 0, endRadius: side / 2))
             .frame(width: side, height: side)
-            .scaleEffect(born * (0.35 + 0.12 * beat) + 2.2 * flash)
-            .opacity(ramp(0.45, 0.5) * (1 - 0.75 * ramp(IntroTime.icon - 0.2, 0.5)) + 0.6 * flash)
+            .scaleEffect(born * (0.35 + 0.12 * beat))
+            .opacity(ramp(0.45, 0.5) * (1 - 0.75 * ramp(IntroTime.icon - 0.2, 0.5)) * (1 - ramp(IntroTime.burst, 0.4)))
     }
 
     /// I quattro anelli dell'icona come carte di un mazzo: prima ce n'è una sola, verticale, poi da sotto
@@ -94,19 +94,18 @@ struct IntroScene: View {
         // Si raccoglie un attimo, poi torna giusto mentre sotto arriva il fondo.
         let breath = 1 - 0.08 * ease(IntroTime.icon - 0.55, 0.3) + 0.08 * ease(IntroTime.icon - 0.2, 0.45)
         let steps = (1...3).map { spring(IntroTime.firstPetal + IntroTime.petalGap * Double($0), 0.75) }
-        // Mentre si muovono le carte coprono quelle sotto, a ventaglio finito diventano di vetro.
-        let solid = 0.92 - 0.92 * ease(IntroTime.firstPetal + IntroTime.petalGap * 3 + 0.25, 0.6)
+        // Vetro: sul buio si vede attraverso, e prende il bianco dell'icona solo quando sotto arriva il fondo.
+        let milk = ease(IntroTime.icon - 0.2, 0.65)
         return ZStack {
             ForEach(0..<4, id: \.self) { i in
                 let angle = 45 * steps.prefix(i).reduce(0, +)
                 Petal()
-                    .fill(LinearGradient(colors: [.white.opacity(0.72), .white.opacity(0.68)],
+                    .fill(LinearGradient(colors: [.white.opacity(0.46 + 0.26 * milk), .white.opacity(0.16 + 0.52 * milk)],
                                          startPoint: .top, endPoint: .bottom), style: FillStyle(eoFill: true))
                     .overlay(Petal().stroke(LinearGradient(colors: [.white.opacity(0.95), .white.opacity(0.35), .white.opacity(0.75)],
-                                                           startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.5))
-                    .background(Petal().fill(Color(white: 0.82).opacity(solid), style: FillStyle(eoFill: true)))
+                                                           startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 2))
                     .frame(width: span, height: span)
-                    .shadow(color: .black.opacity(0.16 + 0.1 * solid), radius: 9)
+                    .shadow(color: .black.opacity(0.2 * (1 - ease(IntroTime.icon, 0.8))), radius: 9)
                     .rotationEffect(.degrees(angle))
                     // Nascoste finché non escono da sotto la prima, che resta sopra a tutte.
                     .opacity(i == 0 ? 1 : ramp(IntroTime.firstPetal + IntroTime.petalGap, 0.2))
@@ -117,18 +116,40 @@ struct IntroScene: View {
         .opacity(ramp(IntroTime.firstPetal, 0.3))
     }
 
-    /// Dall'icona si allarga un riquadro fino alla misura della finestra.
+    /// Il colore dell'icona si allarga fino a diventare la finestra, con i petali al centro come marchio;
+    /// poi i petali sfumano ed esce il testo, sullo stesso colore. La finestra vera sotto è identica.
     private var opening: some View {
-        let t = ease(IntroTime.burst, 0.65)
         let target = window ?? CGRect(x: 0, y: 0, width: min(1280, size.width * 0.9), height: min(820, size.height * 0.86))
-        let width = side * 0.8 + (target.width - side * 0.8) * t
-        let height = side * 0.8 + (target.height - side * 0.8) * t
-        return RoundedRectangle(cornerRadius: 60 - 36 * t)
-            .fill(Color(white: 0.12))
-            .strokeBorder(.white.opacity(0.18), lineWidth: 1)
-            .frame(width: width, height: height)
-            .offset(x: target.origin.x * t, y: target.origin.y * t)
-            .opacity(ramp(IntroTime.burst, 0.2))
+        let start = side * 824 / 1024
+        let t = ease(IntroTime.burst + 0.05, 0.85)
+        let width = start + (target.width - start) * t
+        let height = start + (target.height - start) * t
+        let shape = RoundedRectangle(cornerRadius: start * 0.225 + (16 - start * 0.225) * t, style: .continuous)
+        return ZStack {
+            WelcomeBackground().frame(width: width, height: height)
+            // I colori dell'icona, che si scuriscono in quelli della finestra mentre cresce.
+            LinearGradient(colors: [Color(.displayP3, red: 0.414, green: 0.89, blue: 0.9), Color(.displayP3, red: 0.2, green: 0.93, blue: 0.89)],
+                           startPoint: .top, endPoint: .bottom)
+                .opacity(1 - ease(IntroTime.burst + 0.1, 0.75))
+            petals.opacity(1 - ease(IntroTime.burst + 0.85, 0.35))
+            page?
+                .frame(width: target.width, height: target.height)
+                .overlay(alignment: .topLeading) {
+                    // I tre pulsanti della finestra, dove stanno in quella vera.
+                    HStack(spacing: 9) {
+                        ForEach([Color.red, .yellow, .green], id: \.self) { Circle().fill($0).frame(width: 14, height: 14) }
+                    }
+                    .padding(9)
+                }
+                .opacity(ease(IntroTime.burst + 1.05, 0.4))
+        }
+        .frame(width: width, height: height)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(.white.opacity(0.55 * (1 - t)), lineWidth: 1.5))
+        .compositingGroup()   // l'ombra è della finestra, non di ogni petalo
+        .shadow(color: .black.opacity(0.4), radius: 24 + 8 * t, y: 12)
+        .offset(x: target.origin.x * t, y: target.origin.y * t)
+        .opacity(ramp(IntroTime.burst - 0.12, 0.17))
     }
 
     private func ramp(_ start: Double, _ duration: Double) -> Double { min(1, max(0, (time - start) / duration)) }

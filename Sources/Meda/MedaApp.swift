@@ -6,7 +6,13 @@ struct MedaApp: App {
 
     var body: some Scene {
         Window("Meda", id: "main") {
-            LibraryView()
+            Group {
+                if Welcome.shared.page == nil {
+                    LibraryView()
+                } else {
+                    WelcomeView().toolbar(removing: .title)
+                }
+            }
                 .environment(delegate.library)
                 .frame(minWidth: 900, minHeight: 560)
         }
@@ -15,10 +21,11 @@ struct MedaApp: App {
             CommandGroup(replacing: .newItem) {
                 Button("Aggiungi foto…", systemImage: "plus") { delegate.library.isImporting = true }
                     .keyboardShortcut("o")
+                    .disabled(Welcome.shared.page != nil)
                 Button("Copia da Foto…", systemImage: "photo.on.rectangle") { delegate.library.isChoosingFromPhotos = true }
-                    .disabled(delegate.library.isBusy)
+                    .disabled(delegate.library.isBusy || Welcome.shared.page != nil)
                 Button("Importa da iPhone…", systemImage: "iphone") { delegate.library.isChoosingFromPhone = true }
-                    .disabled(delegate.library.isBusy)
+                    .disabled(delegate.library.isBusy || Welcome.shared.page != nil)
             }
             CommandGroup(before: .toolbar) {
                 Button("Ingrandisci", systemImage: "plus.magnifyingglass") { delegate.library.zoom() }
