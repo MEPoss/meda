@@ -7,7 +7,7 @@
   },
   "groups" : [
     {
-      "blend-mode" : "plus-darker",
+      "blend-mode" : "normal",
       "blur-material" : null,
       "layers" : [
         {
@@ -29,12 +29,12 @@
       "lighting" : "individual",
       "shadow" : {
         "kind" : "neutral",
-        "opacity" : 0.5
+        "opacity" : 0.2
       },
       "specular" : true,
       "translucency" : {
         "enabled" : true,
-        "value" : 0.5
+        "value" : 0.25
       }
     }
   ],

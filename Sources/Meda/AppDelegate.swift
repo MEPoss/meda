@@ -2,6 +2,8 @@ import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let library = Library()
+    /// Letto prima che qualcosa scriva nelle preferenze: se non ce ne sono, Meda è appena stata installata.
+    private let isNewInstall = UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") == nil
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppIcon.chosen.apply()
@@ -10,6 +12,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.isActive || library.isBusy || !library.photos.isEmpty || !library.edits.isEmpty
         }
         Updates.shared.start()
+        if isNewInstall {
+            DispatchQueue.main.async { Intro.shared.play(hidingWindow: true) }
+        }
         #if DEBUG
         Task { await Rehearsal.run(library) }
         #endif

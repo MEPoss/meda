@@ -64,7 +64,7 @@ struct SettingsView: View {
                 }
             }
             Section {
-                HStack(spacing: 14) {
+                HStack(spacing: 6) {
                     ForEach(AppIcon.allCases) { choice in
                         IconChoice(icon: choice, isSelected: icon == choice) {
                             icon = choice
@@ -98,9 +98,12 @@ struct SettingsView: View {
             Text("Versione \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "di prova")")
                 .font(.system(size: 15)).foregroundStyle(.secondary)
                 .padding(.top, 2)
-            Button("Cerca aggiornamenti…") { updates.check() }
-                .disabled(!updates.canCheck)
-                .padding(.top, 12)
+            HStack {
+                Button("Cerca aggiornamenti…") { updates.check() }
+                    .disabled(!updates.canCheck)
+                Button("Rivedi l’intro") { Intro.shared.play() }
+            }
+            .padding(.top, 12)
 
             portfolioCard.padding(.top, 24)
 
@@ -151,10 +154,11 @@ private struct IconChoice: View {
     var body: some View {
         Button(action: select) {
             VStack(spacing: 4) {
-                Image(nsImage: image ?? NSImage()).resizable().frame(width: 64, height: 64)
-                Text(icon.rawValue).font(.caption).foregroundStyle(isSelected ? .primary : .secondary)
+                Image(nsImage: image ?? NSImage()).resizable().frame(width: 58, height: 58)
+                Text(icon.rawValue).font(.caption2).lineLimit(1).fixedSize().foregroundStyle(isSelected ? .primary : .secondary)
                 Circle().fill(.tint).frame(width: 5, height: 5).opacity(isSelected ? 1 : 0)
             }
+            .frame(width: 62)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

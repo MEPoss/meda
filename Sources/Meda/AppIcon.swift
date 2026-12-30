@@ -2,7 +2,7 @@ import AppKit
 
 /// L'icona nel Dock. Le alternative citano altre app dello stesso autore: i sorgenti stanno in Icone/.
 enum AppIcon: String, CaseIterable, Identifiable {
-    case standard = "Meda", skydeck = "Skydeck", pathfinder = "Pathfinder", pantry = "Pantry", lexiGlass = "Lexi Glass"
+    case standard = "Meda", skydeck = "Skydeck", pathfinder = "Pathfinder", pantry = "Pantry", lexiGlass = "Lexi Glass", lexiColori = "Lexi Colori"
 
     static let key = "appIcon"
     static var chosen: AppIcon { AppIcon(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .standard }
