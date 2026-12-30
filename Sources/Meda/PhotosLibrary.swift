@@ -1,3 +1,4 @@
+import AppKit
 import MedaCore
 import Photos
 
@@ -13,9 +14,12 @@ nonisolated enum PhotosLibrary {
     struct Item: Sendable {
         let id: String
         let date: Date?
+        let isVideo: Bool
+        let isLive: Bool
     }
 
     enum Choice: Hashable, Sendable {
+        case all
         case albums(Set<String>)
         case days(from: Date, to: Date)
     }
@@ -38,11 +42,16 @@ nonisolated enum PhotosLibrary {
 
     /// Gli elementi scelti, ognuno una volta sola, dal più vecchio.
     @concurrent static func items(_ choice: Choice) async -> [Item] {
-        var found: [String: Date?] = [:]
+        var found: [String: Item] = [:]
         func collect(_ assets: PHFetchResult<PHAsset>) {
-            assets.enumerateObjects { asset, _, _ in found[asset.localIdentifier] = asset.creationDate }
+            assets.enumerateObjects { asset, _, _ in
+                found[asset.localIdentifier] = Item(id: asset.localIdentifier, date: asset.creationDate,
+                                                    isVideo: asset.mediaType == .video, isLive: asset.mediaSubtypes.contains(.photoLive))
+            }
         }
         switch choice {
+        case .all:
+            collect(PHAsset.fetchAssets(with: nil))
         case .albums(let ids):
             PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: Array(ids), options: nil)
                 .enumerateObjects { album, _, _ in collect(PHAsset.fetchAssets(in: album, options: nil)) }
@@ -54,7 +63,20 @@ nonisolated enum PhotosLibrary {
             options.predicate = NSPredicate(format: "creationDate >= %@ AND creationDate < %@", start as NSDate, end as NSDate)
             collect(PHAsset.fetchAssets(with: options))
         }
-        return found.map { Item(id: $0.key, date: $0.value) }.sorted { ($0.date ?? .distantPast, $0.id) < ($1.date ?? .distantPast, $1.id) }
+        return found.values.sorted { ($0.date ?? .distantPast, $0.id) < ($1.date ?? .distantPast, $1.id) }
+    }
+
+    /// L'anteprima di un elemento, presa da iCloud se sul Mac non c'è.
+    @concurrent static func thumbnail(_ id: String) async -> NSImage? {
+        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject else { return nil }
+        let options = PHImageRequestOptions()
+        options.deliveryMode = .highQualityFormat // così la risposta è una sola
+        options.isNetworkAccessAllowed = true
+        return await withCheckedContinuation { done in
+            PHImageManager.default().requestImage(for: asset, targetSize: CGSize(width: 320, height: 320), contentMode: .aspectFill, options: options) { image, _ in
+                done.resume(returning: image)
+            }
+        }
     }
 
     /// Scrive i file di un elemento in `folder`, scaricandoli da iCloud se serve. Il primo è quello principale.

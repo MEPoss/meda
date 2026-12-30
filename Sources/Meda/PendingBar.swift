@@ -31,8 +31,9 @@ struct PendingBar: View {
         }
         .controlSize(.large)
         .padding(.horizontal)
-        .padding(.vertical, 8)
-        .glassEffect(isVisible ? .regular : .identity, in: .capsule)
+        .padding(.vertical, 12)
+        // Angoli contenuti: in una capsula il testo su più righe finisce nella curva e viene tagliato.
+        .glassEffect(isVisible ? .regular : .identity, in: .rect(cornerRadius: 16))
         .padding(.bottom, isVisible ? 12 : 0)
     }
 
