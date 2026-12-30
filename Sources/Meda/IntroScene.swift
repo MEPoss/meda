@@ -65,7 +65,7 @@ struct IntroScene: View {
     private var plate: some View {
         let width = side * 824 / 1024
         return RoundedRectangle(cornerRadius: width * 0.225, style: .continuous)
-            .fill(LinearGradient(colors: [Color(.displayP3, red: 0.518, green: 0.894, blue: 0.918), Color(.displayP3, red: 0.414, green: 0.955, blue: 0.918)],
+            .fill(LinearGradient(colors: [Color(.displayP3, red: 0.36, green: 0.9, blue: 0.91), Color(.displayP3, red: 0.05, green: 0.68, blue: 0.75)],
                                  startPoint: .top, endPoint: .bottom))
             .strokeBorder(.white.opacity(0.55), lineWidth: 1.5)
             .frame(width: width, height: width)
@@ -94,13 +94,13 @@ struct IntroScene: View {
         // Si raccoglie un attimo, poi torna giusto mentre sotto arriva il fondo.
         let breath = 1 - 0.08 * ease(IntroTime.icon - 0.55, 0.3) + 0.08 * ease(IntroTime.icon - 0.2, 0.45)
         let steps = (1...3).map { spring(IntroTime.firstPetal + IntroTime.petalGap * Double($0), 0.75) }
-        // Vetro: sul buio si vede attraverso, e prende il bianco dell'icona solo quando sotto arriva il fondo.
+        // Vetro: sul buio si vede attraverso, e prende il bianco dell'icona (più pieno alle punte) solo quando sotto arriva il fondo.
         let milk = ease(IntroTime.icon - 0.2, 0.65)
         return ZStack {
             ForEach(0..<4, id: \.self) { i in
                 let angle = 45 * steps.prefix(i).reduce(0, +)
                 Petal()
-                    .fill(LinearGradient(colors: [.white.opacity(0.46 + 0.26 * milk), .white.opacity(0.16 + 0.52 * milk)],
+                    .fill(LinearGradient(colors: [.white.opacity(0.46 + 0.2 * milk), .white.opacity(0.31 + 0.11 * milk), .white.opacity(0.16 + 0.5 * milk)],
                                          startPoint: .top, endPoint: .bottom), style: FillStyle(eoFill: true))
                     .overlay(Petal().stroke(LinearGradient(colors: [.white.opacity(0.95), .white.opacity(0.35), .white.opacity(0.75)],
                                                            startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 2))
@@ -128,7 +128,7 @@ struct IntroScene: View {
         return ZStack {
             WelcomeBackground().frame(width: width, height: height)
             // I colori dell'icona, che si scuriscono in quelli della finestra mentre cresce.
-            LinearGradient(colors: [Color(.displayP3, red: 0.414, green: 0.89, blue: 0.9), Color(.displayP3, red: 0.2, green: 0.93, blue: 0.89)],
+            LinearGradient(colors: [Color(.displayP3, red: 0.36, green: 0.9, blue: 0.91), Color(.displayP3, red: 0.05, green: 0.68, blue: 0.75)],
                            startPoint: .top, endPoint: .bottom)
                 .opacity(1 - ease(IntroTime.burst + 0.1, 0.75))
             petals.opacity(1 - ease(IntroTime.burst + 0.85, 0.35))
