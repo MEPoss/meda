@@ -10,6 +10,11 @@ struct PhoneSheet: View {
     @AppStorage("copyFolder") private var path = ""
     @State private var chosen: Set<String> = []
     @State private var copied: Set<String> = []
+    /// Per gli scatti che nella cartella ci sono solo in parte: cosa manca.
+    @State private var missing: [String: String] = [:]
+    @State private var selectedFirst = false
+    /// Le selezionate da mettere in cima: fotografate quando si sceglie l'ordine, così cliccando niente salta di posto.
+    @State private var top: Set<String> = []
     @State private var filters = false
     @State private var from = Calendar.current.date(byAdding: .month, value: -1, to: .now) ?? .now
     @State private var to = Date.now
@@ -38,11 +43,11 @@ struct PhoneSheet: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .safeAreaInset(edge: .bottom) { footer }
-                .navigationTitle(phone.name.map { "Da \($0)" } ?? "Da iPhone")
+                .navigationTitle(phone.name.map { "Importa da \($0)" } ?? "Importa da iPhone")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Annulla") { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Copia \(selected.count)") {
+                        Button("Importa \(selected.count)") {
                             guard let destination else { return }
                             let shots = selected.reversed()
                             dismiss()
@@ -92,17 +97,60 @@ struct PhoneSheet: View {
                 Button("Nessuna") { chosen.subtract(visible.map(\.id)) }
             }
             .padding(12)
+            HStack(spacing: 16) {
+                Text(summary).font(.callout).foregroundStyle(.secondary)
+                Spacer()
+                Picker("Ordine", selection: $selectedFirst) {
+                    Text("Per data").tag(false)
+                    Text("Prima le selezionate").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .fixedSize()
+                .onChange(of: selectedFirst) { top = chosen }
+            }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
             ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], spacing: 8, pinnedViews: .sectionHeaders) {
-                    ForEach(days) { day in
-                        Section {
-                            ForEach(day.shots) { cell($0) }
-                        } header: {
-                            header(day)
+                    if selectedFirst {
+                        group("Selezionate", visible.filter { top.contains($0.id) })
+                        group("Le altre", visible.filter { !top.contains($0.id) })
+                    } else {
+                        ForEach(days) { day in
+                            Section {
+                                ForEach(day.shots) { cell($0) }
+                            } header: {
+                                header(day)
+                            }
                         }
                     }
                 }
                 .padding(.horizontal, 12)
+            }
+        }
+    }
+
+    /// Perché sono selezionate proprio queste.
+    private var summary: String {
+        let partial = selected.filter { missing[$0.id] != nil }.count
+        let new = selected.count - partial
+        let done = visible.filter { copied.contains($0.id) }.count
+        var parts = ["Selezionate \(selected.count)"]
+        if partial > 0 { parts.append("\(partial) da completare: in cartella manca un loro file") }
+        if new > 0, partial > 0 || done > 0 { parts.append("\(new) non ancora importate") }
+        if done > 0 { parts.append("\(done) già importate") }
+        return parts.joined(separator: " · ")
+    }
+
+    @ViewBuilder private func group(_ title: String, _ shots: [Phone.Shot]) -> some View {
+        if !shots.isEmpty {
+            Section {
+                ForEach(shots) { cell($0) }
+            } header: {
+                Text(title).font(.headline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 6)
+                    .background(.background)
             }
         }
     }
@@ -144,7 +192,9 @@ struct PhoneSheet: View {
                 .clipShape(.rect(cornerRadius: 8))
                 .overlay(alignment: .bottomLeading) {
                     if done {
-                        badge("Già copiata", "checkmark")
+                        badge("Già importata", "checkmark")
+                    } else if let what = missing[shot.id] {
+                        badge(what, "plus.circle")
                     } else if shot.isVideo {
                         badge("Video", "video.fill")
                     } else if shot.isLive {
@@ -183,7 +233,7 @@ struct PhoneSheet: View {
             }
             Text(phone.usesCloud
                  ? "Sul telefono è attivo Foto di iCloud: ciò che non è scaricato sull’iPhone può mancare."
-                 : "Le copie vengono divise per anno e giorno. Dall’iPhone non si cancella niente.")
+                 : "Le foto vengono importate dal telefono e divise per anno e giorno. Dall’iPhone non si cancella niente.")
                 .font(.callout).foregroundStyle(.secondary)
         }
         .padding(12)
@@ -193,15 +243,27 @@ struct PhoneSheet: View {
     /// Segna ciò che nella cartella c'è già (stesso giorno, nome e peso di tutti i file dello scatto) e sceglie tutto il resto.
     private func markCopied() {
         let shots = phone.shots ?? []
-        copied = Set(shots.filter { shot in
-            guard let destination else { return false }
-            let day = destination.appending(path: folder(shot))
-            return shot.files.allSatisfy { file, name in
-                let size = (try? day.appending(path: name).resourceValues(forKeys: [.fileSizeKey]))?.fileSize
-                return size.map { Int64($0) == Int64(file.fileSize) } ?? false
+        var complete: Set<String> = [], partial: [String: String] = [:]
+        if let destination {
+            for shot in shots {
+                let day = destination.appending(path: folder(shot))
+                let absent = shot.files.filter { file, name in
+                    let size = (try? day.appending(path: name).resourceValues(forKeys: [.fileSizeKey]))?.fileSize
+                    return size.map { Int64($0) != Int64(file.fileSize) } ?? true
+                }
+                if absent.isEmpty {
+                    complete.insert(shot.id)
+                } else if absent.count < shot.files.count {
+                    partial[shot.id] = absent.allSatisfy { $0.name.contains("_edited") } ? "Manca la modifica" : "Manca un file"
+                }
             }
-        }.map(\.id))
-        chosen = Set(shots.map(\.id)).subtracting(copied)
+        }
+        copied = complete
+        missing = partial
+        chosen = Set(shots.map(\.id)).subtracting(complete)
+        top = chosen
+        // Quando in cartella c'è già qualcosa, quello che resta da copiare va in cima.
+        selectedFirst = !complete.isEmpty && !chosen.isEmpty
     }
 
     private func choose() {

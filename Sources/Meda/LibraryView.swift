@@ -110,8 +110,8 @@ struct LibraryView: View {
         ToolbarItem {
             Menu("Aggiungi", systemImage: "plus") {
                 Button("Scegli foto o cartelle…") { library.isImporting = true }
-                Button("Da Foto…") { library.isChoosingFromPhotos = true }
-                Button("Da iPhone…") { library.isChoosingFromPhone = true }
+                Button("Copia da Foto…") { library.isChoosingFromPhotos = true }
+                Button("Importa da iPhone…") { library.isChoosingFromPhone = true }
                 Section("Nelle cartelle includi") {
                     Toggle("Sottocartelle", isOn: $subfolders)
                     Toggle("File RAW", isOn: $raw)

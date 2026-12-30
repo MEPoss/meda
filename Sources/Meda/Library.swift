@@ -264,7 +264,7 @@ final class Library {
 
     func copyFromPhone(_ shots: [Phone.Shot], to folder: URL) {
         let phone = phone
-        copy(shots.map { shot in (shot.date, { try await phone.export(shot, into: $0) }) }, title: "Copio da iPhone", to: folder)
+        copy(shots.map { shot in (shot.date, { try await phone.export(shot, into: $0) }) }, title: "Importo da iPhone", to: folder)
     }
 
     /// Un elemento alla volta: lo scarica in una cartella provvisoria, legge la data e lo copia nel suo giorno.
@@ -309,10 +309,11 @@ final class Library {
             let stopped = Task.isCancelled
             copyTask = nil; activity = nil; isSaving = false
             if !copied.isEmpty { await add(copied) }
-            let summary = copied.count == 1 ? "Copiato 1 file" : "Copiati \(copied.count) file"
+            let verb = title.hasPrefix("Importo") ? "Importat" : "Copiat"
+            let summary = copied.count == 1 ? "\(verb)o 1 file" : "\(verb)i \(copied.count) file"
             message = (stopped ? "Fermato: \(summary.lowercased())" : summary) + (present > 0 ? ", \(present) c’erano già" : "")
             copiedFolder = folder
-            if !failures.isEmpty { problem = "Non copiati:\n" + failures.prefix(10).joined(separator: "\n") + (failures.count > 10 ? "\ne altri \(failures.count - 10)" : "") }
+            if !failures.isEmpty { problem = "Non \(verb.lowercased())i:\n" + failures.prefix(10).joined(separator: "\n") + (failures.count > 10 ? "\ne altri \(failures.count - 10)" : "") }
         }
     }
 
