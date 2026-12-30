@@ -15,6 +15,7 @@ App per Mac che corregge data, luogo, titolo e altri dati di foto e video, uno a
 - **Icona a scelta** nelle impostazioni: cinque versioni per il Dock.
 - **Copia in cartelle** per anno e giorno, come `2026/2026-05-16`. Gli originali restano dove sono.
 - **Da Foto**: si scelgono album o date dalla libreria di Foto e si copiano nelle stesse cartelle. La libreria viene solo letta.
+- **Da iPhone**: con il telefono collegato via cavo si sceglie dalle anteprime cosa copiare nelle stesse cartelle. Dal telefono non si cancella niente.
 
 Prima di scrivere, Meda mostra il valore vecchio e quello nuovo e mette da parte una copia dell'originale in `~/Library/Application Support/Meda/Originali`.
 

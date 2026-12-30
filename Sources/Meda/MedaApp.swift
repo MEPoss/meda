@@ -17,6 +17,8 @@ struct MedaApp: App {
                     .keyboardShortcut("o")
                 Button("Da Foto…", systemImage: "photo.on.rectangle") { delegate.library.isChoosingFromPhotos = true }
                     .disabled(delegate.library.isBusy)
+                Button("Da iPhone…", systemImage: "iphone") { delegate.library.isChoosingFromPhone = true }
+                    .disabled(delegate.library.isBusy)
             }
             CommandGroup(before: .toolbar) {
                 Button("Ingrandisci", systemImage: "plus.magnifyingglass") { delegate.library.zoom() }

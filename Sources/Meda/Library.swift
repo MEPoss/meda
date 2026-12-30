@@ -21,6 +21,8 @@ final class Library {
     var isComparing = false
     var isCopying = false
     var isChoosingFromPhotos = false
+    var isChoosingFromPhone = false
+    let phone = Phone()
     var asksToSaveFirst = false
     var message: String? { didSet { copiedFolder = nil } }
     /// Dove sono finite le ultime copie, finché resta il messaggio.
@@ -252,13 +254,24 @@ final class Library {
 
     func stopCopying() { copyTask?.cancel() }
 
-    // MARK: Da Foto
+    // MARK: Da Foto e da iPhone
+
+    private typealias Import = (date: Date?, export: (URL) async throws -> [URL])
+
+    func copyFromPhotos(_ items: [PhotosLibrary.Item], to folder: URL) {
+        copy(items.map { item in (item.date, { try await PhotosLibrary.export(item.id, into: $0) }) }, title: "Copio da Foto", to: folder)
+    }
+
+    func copyFromPhone(_ shots: [Phone.Shot], to folder: URL) {
+        let phone = phone
+        copy(shots.map { shot in (shot.date, { try await phone.export(shot, into: $0) }) }, title: "Copio da iPhone", to: folder)
+    }
 
     /// Un elemento alla volta: lo scarica in una cartella provvisoria, legge la data e lo copia nel suo giorno.
-    func copyFromPhotos(_ items: [PhotosLibrary.Item], to folder: URL) {
+    private func copy(_ items: [Import], title: String, to folder: URL) {
         guard !isBusy else { return }
         message = nil
-        activity = Activity(title: "Copio da Foto", total: items.count)
+        activity = Activity(title: title, total: items.count)
         isSaving = true
         copyTask = Task {
             var done = 0, copied: [URL] = [], present = 0, failures: [String] = []
@@ -271,7 +284,7 @@ final class Library {
                     defer { try? FileManager.default.removeItem(at: staging) }
                     do {
                         try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
-                        let files = try await PhotosLibrary.export(item.id, into: staging)
+                        let files = try await item.export(staging)
                         guard let main = files.first else { throw CocoaError(.fileNoSuchFile) }
                         activity?.detail = main.lastPathComponent
                         let written = try await tool.read([main]).photos.first?.original.date

@@ -47,6 +47,7 @@ struct LibraryView: View {
         .sheet(isPresented: $library.isReviewing) { ReviewSheet() }
         .sheet(isPresented: $library.isCopying) { CopySheet() }
         .sheet(isPresented: $library.isChoosingFromPhotos) { PhotosSheet() }
+        .sheet(isPresented: $library.isChoosingFromPhone) { PhoneSheet() }
         .alert("Prima salva le modifiche", isPresented: $library.asksToSaveFirst) {
             Button("Rivedi e salva") { library.isReviewing = true }
             Button("Annulla", role: .cancel) {}
@@ -110,6 +111,7 @@ struct LibraryView: View {
             Menu("Aggiungi", systemImage: "plus") {
                 Button("Scegli foto o cartelle…") { library.isImporting = true }
                 Button("Da Foto…") { library.isChoosingFromPhotos = true }
+                Button("Da iPhone…") { library.isChoosingFromPhone = true }
                 Section("Nelle cartelle includi") {
                     Toggle("Sottocartelle", isOn: $subfolders)
                     Toggle("File RAW", isOn: $raw)

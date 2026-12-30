@@ -84,9 +84,9 @@ struct PhotosSheet: View {
                 }
                 .pickerStyle(.segmented)
                 if mode == .days {
-                    dayRow("Dal", $from)
+                    DayField(label: "Dal", date: $from)
                         .onChange(of: from) { if from > to { to = from } }
-                    dayRow("Al", $to)
+                    DayField(label: "Al", date: $to)
                         .onChange(of: to) { if to < from { from = to } }
                 }
             }
@@ -104,18 +104,6 @@ struct PhotosSheet: View {
             preview
         }
         .formStyle(.grouped)
-    }
-
-    /// Un clic sulla data apre il calendario; "Oggi" la riempie subito.
-    private func dayRow(_ label: String, _ date: Binding<Date>) -> some View {
-        LabeledContent(label) {
-            HStack {
-                DatePicker(label, selection: date, displayedComponents: .date)
-                    .datePickerStyle(.compact)
-                    .labelsHidden()
-                Button("Oggi") { date.wrappedValue = .now }
-            }
-        }
     }
 
     private var albumList: some View {
