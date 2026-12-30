@@ -47,7 +47,7 @@ Lo script crea `Meda.app` e `Meda.dmg` nella stessa cartella. La prima volta sca
 
 ## Privacy
 
-Le foto restano sul Mac. La rete serve per le mappe e la ricerca dei luoghi, con Mappe di Apple, e per scaricare da iCloud le foto scelte da Foto che non sono sul Mac.
+Le foto restano sul Mac. Meda controlla se ci sono versioni nuove su GitHub (si può spegnere in Impostazioni). La rete serve per le mappe e la ricerca dei luoghi, con Mappe di Apple, e per scaricare da iCloud le foto scelte da Foto che non sono sul Mac.
 
 ## Licenza
 

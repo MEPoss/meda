@@ -35,5 +35,6 @@ struct MedaApp: App {
             }
         }
         Settings { SettingsView() }
+            .windowResizability(.contentSize)
     }
 }

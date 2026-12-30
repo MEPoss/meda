@@ -5,6 +5,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppIcon.chosen.apply()
+        // Si riavvia da sola solo se è in secondo piano e senza niente di aperto.
+        Updates.shared.busy = { [library] in
+            NSApp.isActive || library.isBusy || !library.photos.isEmpty || !library.edits.isEmpty
+        }
+        Updates.shared.start()
         #if DEBUG
         Task { await Rehearsal.run(library) }
         #endif

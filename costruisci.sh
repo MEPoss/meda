@@ -10,7 +10,16 @@ cp Risorse/Info.plist $app/Contents/
 # Percorsi completi: actool condivide un processo con altre compilazioni e sbaglierebbe cartella.
 xcrun actool $PWD/Risorse/Meda.icon --compile $PWD/$app/Contents/Resources --app-icon Meda --platform macosx --minimum-deployment-target 26.0 --output-partial-info-plist $PWD/.build/icona.plist --output-format human-readable-text
 rsync -a --delete Risorse/exiftool $app/Contents/Resources/
-cp Icone/png/icon-*.png $app/Contents/Resources/
+cp Icone/png/icon-*.png Risorse/portfolio.png $app/Contents/Resources/
+# Sparkle, per gli aggiornamenti: solo Apple Silicon e senza i servizi per le app in sandbox.
+fw=$app/Contents/Frameworks/Sparkle.framework
+mkdir -p $app/Contents/Frameworks
+rm -rf $fw
+ditto --arch arm64 .build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework $fw
+rm -rf $fw/XPCServices $fw/Versions/B/XPCServices
+codesign --force --sign - $fw/Versions/B/Autoupdate
+codesign --force --sign - $fw/Versions/B/Updater.app
+codesign --force --sign - $fw
 codesign --force --sign - $app
 # Finestra di installazione: sfondo e posizioni stanno in dmg/. dmgbuild si installa da solo in .build.
 dmgbuild=.build/dmgbuild/bin/dmgbuild
