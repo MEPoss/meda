@@ -34,6 +34,10 @@ struct MedaApp: App {
                 Divider()
             }
             CommandGroup(replacing: .saveItem) {
+                // Il gruppo sostituito conteneva anche Chiudi: senza, Cmd+W non chiude le finestre.
+                Button("Chiudi", systemImage: "xmark") { NSApp.keyWindow?.performClose(nil) }
+                    .keyboardShortcut("w")
+                Divider()
                 Button("Rivedi e salva…", systemImage: "checkmark") { delegate.library.isReviewing = true }
                     .keyboardShortcut("s")
                     .disabled(delegate.library.edits.isEmpty || delegate.library.isBusy)

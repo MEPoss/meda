@@ -121,7 +121,8 @@ struct WelcomeView: View {
             .padding(.top, 32)
             Spacer(minLength: 0)
         }
-        .frame(width: 520, alignment: .leading)
+        // La colonna è larga quanto il suo contenuto: così è il blocco che si vede a stare al centro.
+        .fixedSize(horizontal: true, vertical: false)
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(.white)
@@ -142,7 +143,7 @@ struct WelcomeView: View {
                         Text(point.title).font(.headline)
                         Text(point.text).foregroundStyle(.white.opacity(0.82)).fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer(minLength: 0)
+                    .frame(width: 380, alignment: .leading)
                 }
             }
         }
@@ -184,7 +185,6 @@ private struct Questions: View {
                 .padding(.leading, -7)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func question(_ title: String, @ViewBuilder answer: () -> some View) -> some View {
