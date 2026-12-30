@@ -159,7 +159,7 @@ struct IconChoice: View {
         Button(action: select) {
             VStack(spacing: 4) {
                 Image(nsImage: image ?? NSImage()).resizable().frame(width: 58, height: 58)
-                Text(icon.rawValue).font(.caption2).lineLimit(1).fixedSize().foregroundStyle(isSelected ? .primary : .secondary)
+                Text(icon.name).font(.caption2).lineLimit(1).fixedSize().foregroundStyle(isSelected ? .primary : .secondary)
                 Circle().fill(.tint).frame(width: 5, height: 5).opacity(isSelected ? 1 : 0)
             }
             .frame(width: 62)
@@ -167,7 +167,7 @@ struct IconChoice: View {
         }
         .buttonStyle(.plain)
         .onAppear { image = icon.image }
-        .accessibilityLabel(icon.rawValue)
+        .accessibilityLabel(icon.name)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

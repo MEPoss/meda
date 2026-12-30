@@ -35,7 +35,7 @@ private struct Point: Identifiable {
     ]
     static let news = [
         Point(symbol: "camera.macro", title: "Icona nuova", text: "Gli stessi petali, ora bianchi e di vetro."),
-        Point(symbol: "paintpalette", title: "Lexi Colori", text: "Una nuova icona da scegliere per il Dock, e Lexi Glass più chiara."),
+        Point(symbol: "paintpalette", title: "Lexi Variant", text: "Una nuova icona da scegliere per il Dock, e Lexi più chiara."),
         Point(symbol: "sparkles", title: "Benvenuto", text: "Un’intro con suono e questa pagina. Si rivedono da Impostazioni > Info."),
     ]
 }

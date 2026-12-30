@@ -9,6 +9,15 @@ enum AppIcon: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Il nome nelle impostazioni. I rawValue non cambiano: danno il nome ai file e alla scelta salvata.
+    var name: String {
+        switch self {
+        case .lexiGlass: "Lexi"
+        case .lexiColori: "Lexi Variant"
+        default: rawValue
+        }
+    }
+
     var image: NSImage {
         if self != .standard, let url = Bundle.main.url(forResource: "icon-\(rawValue)", withExtension: "png"),
            let image = NSImage(contentsOf: url) { return image }
