@@ -77,7 +77,7 @@ struct WelcomeBackground: View {
     }
 
     /// Puntini grigi a caso, da ripetere a piastrelle.
-    private static let grain: CGImage = {
+    static let grain: CGImage = {
         let side = 256
         let pixels = Data((0..<side * side).map { _ in UInt8.random(in: 0...255) })
         return CGImage(width: side, height: side, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: side,
@@ -91,10 +91,9 @@ extension EnvironmentValues {
     @Entry var backgroundTime: Double?
 }
 
-/// La pagina intera. `preview` la disegna ferma sulle funzioni o sulle novità, per l'animazione dell'intro.
+/// La pagina intera. Riceve quale mostrare invece di leggerla da `Welcome`: mentre esce resta sulla sua, senza tornare alla prima.
 struct WelcomeView: View {
-    var preview: Welcome.Page? = nil
-    private var page: Welcome.Page { preview ?? Welcome.shared.page ?? .features }
+    let page: Welcome.Page
 
     var body: some View {
         // Una colonna sola, al centro della finestra: tutto parte dallo stesso margine sinistro.

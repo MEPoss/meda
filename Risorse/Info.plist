@@ -10,8 +10,8 @@
 <key>CFBundleIconName</key><string>Meda</string>
 <key>NSPhotoLibraryUsageDescription</key><string>Meda legge le foto e gli album che scegli per copiarli in cartelle. La libreria non viene modificata.</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.6.2</string>
-<key>CFBundleVersion</key><string>0.6.2</string>
+<key>CFBundleShortVersionString</key><string>0.6.3</string>
+<key>CFBundleVersion</key><string>0.6.3</string>
 <key>SUFeedURL</key><string>https://github.com/MEPoss/meda/releases/latest/download/appcast.xml</string>
 <key>SUPublicEDKey</key><string>gMV1/BPZvYXqC4VrIaDx7xlovUDtDXRY7bITmsDW2ao=</string>
 <key>SUEnableAutomaticChecks</key><true/>

@@ -7,10 +7,10 @@ struct MedaApp: App {
     var body: some Scene {
         Window("Meda", id: "main") {
             Group {
-                if Welcome.shared.page == nil {
-                    LibraryView()
+                if let page = Welcome.shared.page {
+                    WelcomeView(page: page).toolbar(removing: .title)
                 } else {
-                    WelcomeView().toolbar(removing: .title)
+                    LibraryView()
                 }
             }
                 .environment(delegate.library)

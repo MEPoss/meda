@@ -55,7 +55,7 @@ final class Intro {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.contentView = NSHostingView(rootView: IntroPlayer(still: still, size: screen.frame.size,
                                                               wallpaper: wallpaper, icon: icon, window: target,
-                                                              page: Welcome.shared.page.map { AnyView(WelcomeView(preview: $0)) }))
+                                                              page: Welcome.shared.page.map { AnyView(WelcomeView(page: $0)) }))
         panel.setFrame(screen.frame, display: true)
         self.panel = panel
         NSApp.activate(ignoringOtherApps: true)
