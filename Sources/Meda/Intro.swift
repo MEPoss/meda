@@ -39,7 +39,7 @@ final class Intro {
         if hidingWindow { hidden = window; window?.alphaValue = 0 }
 
         let wallpaper = NSWorkspace.shared.desktopImageURL(for: screen).flatMap(IntroScene.blurred)
-        let icon = IntroScene.flat(NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath))
+        let icon = IntroScene.flat(AppIcon.standard.image)
         let target = window.map {
             CGRect(x: $0.frame.midX - screen.frame.midX, y: screen.frame.midY - $0.frame.midY,
                    width: $0.frame.width, height: $0.frame.height)

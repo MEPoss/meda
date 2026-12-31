@@ -21,7 +21,8 @@ enum AppIcon: String, CaseIterable, Identifiable {
     var image: NSImage {
         if self != .standard, let url = Bundle.main.url(forResource: "icon-\(rawValue)", withExtension: "png"),
            let image = NSImage(contentsOf: url) { return image }
-        return NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath)
+        // Dal file dell'app, non da NSWorkspace: subito dopo un aggiornamento il sistema dà un segnaposto tratteggiato.
+        return Bundle.main.image(forResource: "Meda") ?? NSApp.applicationIconImage
     }
 
     /// Vale finché l'app è aperta: cambiare il file sul disco ne romperebbe la firma.
