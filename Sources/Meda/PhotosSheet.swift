@@ -154,8 +154,14 @@ struct PhotosSheet: View {
     @ViewBuilder private var grid: some View {
         if let items {
             if items.isEmpty {
-                ContentUnavailableView(mode == .albums && chosenAlbums.isEmpty ? "Scegli uno o più album" : "Nessuna foto",
-                                       systemImage: "photo.on.rectangle")
+                if mode == .all {
+                    // PhotoKit dà un elenco vuoto anche quando la libreria di sistema non si apre, per esempio se è nel Cestino.
+                    ContentUnavailableView("Nessuna foto trovata", systemImage: "photo.on.rectangle",
+                                           description: Text("Meda legge solo la libreria di sistema di Foto. Se le tue foto sono in un’altra, aprila in Foto e scegli “Usa come libreria foto di sistema” in Impostazioni, Generali. Poi riapri Meda."))
+                } else {
+                    ContentUnavailableView(mode == .albums && chosenAlbums.isEmpty ? "Scegli uno o più album" : "Nessuna foto",
+                                           systemImage: "photo.on.rectangle")
+                }
             } else {
                 VStack(spacing: 0) {
                     HStack {

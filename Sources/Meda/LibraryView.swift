@@ -20,6 +20,9 @@ struct LibraryView: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .safeAreaBar(edge: .bottom) { PendingBar() }
+                // Minimo fisso: se cambia con le colonne o con la barra in basso, su macOS 26 la finestra
+                // ricalcola le misure senza fine e l'app si chiude.
+                .frame(minWidth: 320, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 .navigationTitle(library.isComparing ? "Confronto" : "Meda")
                 .navigationSubtitle(subtitle)
                 .toolbar { toolbar }

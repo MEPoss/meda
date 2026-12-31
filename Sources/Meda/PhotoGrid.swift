@@ -23,7 +23,7 @@ struct PhotoGrid: View {
 
     private var scroll: some View {
         ScrollView {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 150, maximum: 240), spacing: 8), count: columns), alignment: .leading) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 0, maximum: 240), spacing: 8), count: columns), alignment: .leading) {
                 ForEach(library.groups(library.visible), id: \.day) { group in
                     Section {
                         ForEach(group.photos) { photo in
@@ -40,10 +40,11 @@ struct PhotoGrid: View {
                     }
                 }
             }
-            .onGeometryChange(for: Int.self) { max(1, Int(($0.size.width + 8) / 158)) } action: { columns = $0 }
-            .padding(.horizontal)
+            .padding(.horizontal, 16)
             .padding(.bottom)
         }
+        // Le colonne seguono lo spazio disponibile e non impongono una larghezza: altrimenti la griglia, una volta larga, non si restringe più.
+        .onGeometryChange(for: Int.self) { max(1, Int(($0.size.width - 32 + 8) / 158)) } action: { columns = $0 }
         .focusable()
         .focused($isFocused)
         .focusEffectDisabled()
