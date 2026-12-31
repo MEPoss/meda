@@ -10,7 +10,7 @@ cp Risorse/Info.plist $app/Contents/
 # Percorsi completi: actool condivide un processo con altre compilazioni e sbaglierebbe cartella.
 xcrun actool $PWD/Risorse/Meda.icon --compile $PWD/$app/Contents/Resources --app-icon Meda --platform macosx --minimum-deployment-target 26.0 --output-partial-info-plist $PWD/.build/icona.plist --output-format human-readable-text
 rsync -a --delete Risorse/exiftool $app/Contents/Resources/
-cp Icone/png/icon-*.png Risorse/portfolio.png Risorse/intro.m4a $app/Contents/Resources/
+cp Icone/png/icon-* Risorse/portfolio.png Risorse/intro.m4a $app/Contents/Resources/
 # Sparkle, per gli aggiornamenti: solo Apple Silicon e senza i servizi per le app in sandbox.
 fw=$app/Contents/Frameworks/Sparkle.framework
 mkdir -p $app/Contents/Frameworks

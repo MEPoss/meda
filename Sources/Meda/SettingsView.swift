@@ -76,7 +76,7 @@ struct SettingsView: View {
             } header: {
                 Text("Icona")
             } footer: {
-                Text("Si vede nel Dock mentre Meda è aperta.")
+                Text("Si vede nel Dock, nel Finder e in Spotlight.")
             }
             Section {
                 Toggle("Cerca aggiornamenti automaticamente", isOn: Binding(get: { updates.checks }, set: { updates.checks = $0 }))

@@ -1,6 +1,6 @@
 import AppKit
 
-/// L'icona nel Dock. Le alternative citano altre app dello stesso autore: i sorgenti stanno in Icone/.
+/// L'icona dell'app. Le alternative citano altre app dello stesso autore: i sorgenti stanno in Icone/.
 enum AppIcon: String, CaseIterable, Identifiable {
     case standard = "Meda", skydeck = "Skydeck", pathfinder = "Pathfinder", pantry = "Pantry", lexiGlass = "Lexi Glass", lexiColori = "Lexi Colori"
 
@@ -25,6 +25,6 @@ enum AppIcon: String, CaseIterable, Identifiable {
         return Bundle.main.image(forResource: "Meda") ?? NSApp.applicationIconImage
     }
 
-    /// Vale finché l'app è aperta: cambiare il file sul disco ne romperebbe la firma.
-    func apply() { NSApp.applicationIconImage = self == .standard ? nil : image }
+    /// Nel Dock, nel Finder e ovunque compaia l'app.
+    func apply() { IconKeeper.shared.use(self == .standard ? nil : rawValue) }
 }
